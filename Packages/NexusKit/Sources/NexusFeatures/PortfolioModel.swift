@@ -29,23 +29,27 @@ public final class PortfolioModel {
     public private(set) var market: MarketState = .loading
     /// Why the last refresh failed, when older data is still on screen.
     public private(set) var refreshError: String?
-    public private(set) var lastUpdated: Date?
 
     public let network: BitcoinNetwork
     private let reader: any BlockchainReader
     private let priceReader: any PriceReader
     private let watchlist: any WatchlistRepository
+    private let cache: (any HoldingCache)?
+    /// Older stored data is not shown at all.
+    static let storedLifetime: TimeInterval = 24 * 3600
+    static let transactionLimit = 100
     private var wantedCurrency: FiatCurrency?
     private var balanceRequest = 0
 
     public init(
         network: BitcoinNetwork, reader: any BlockchainReader, priceReader: any PriceReader,
-        watchlist: any WatchlistRepository
+        watchlist: any WatchlistRepository, cache: (any HoldingCache)? = nil
     ) {
         self.network = network
         self.reader = reader
         self.priceReader = priceReader
         self.watchlist = watchlist
+        self.cache = cache
     }
 
     /// Value in the chosen currency, or `nil` when there is no price.
@@ -73,15 +77,18 @@ public final class PortfolioModel {
         var addresses: [WatchedAddress] = []
         let result = await Loadable<Portfolio>.result(of: {
             addresses = try await watchlist.addresses(on: network)
+            if state.value == nil, let stored = await storedPortfolio(for: addresses), request == balanceRequest {
+                state = .loaded(stored)
+            }
             return try Portfolio(holdings: try await holdings(of: addresses))
         })
         // A newer refresh may have started, for example after adding an address.
         guard request == balanceRequest else { return }
         switch result {
-        case .loaded:
-            state = result ?? state
+        case .loaded(let portfolio):
+            state = .loaded(portfolio)
             refreshError = nil
-            lastUpdated = .now
+            await store(portfolio)
         case .failed(let message):
             // Older data may stay only while it covers exactly the watched addresses.
             if let shown = state.value, Set(shown.holdings.map(\.id)) == Set(addresses.map(\.id)) {
@@ -123,6 +130,62 @@ public final class PortfolioModel {
         }
     }
 
+    private static func holding(
+        of watched: WatchedAddress, at address: BitcoinAddress, from reader: any BlockchainReader
+    ) async throws -> AddressHolding {
+        let balance = try await reader.balance(of: address)
+        var observedAt = balance.observedAt
+        var transactions: [AddressTransaction] = []
+        var seen: Set<String> = []
+        var cursor: TransactionID?
+        repeat {
+            let page = try await reader.transactions(of: address, after: cursor)
+            observedAt = min(observedAt, page.observedAt)
+            let new = try page.value.transactions.map { try AddressTransaction($0, for: address) }
+                .filter { seen.insert($0.id).inserted }
+            transactions += new
+            // A page without anything new would repeat forever.
+            cursor = new.isEmpty ? nil : page.value.next
+        } while cursor != nil && transactions.count < min(transactionLimit, balance.value.transactionCount)
+        return AddressHolding(
+            watched: watched, balance: balance.value, transactions: transactions, observedAt: observedAt
+        )
+    }
+
+    // MARK: Stored data
+
+    private struct Payload: Codable {
+        let balance: AddressBalance
+        let transactions: [AddressTransaction]
+    }
+
+    /// The last known data, only if it is recent and covers every address.
+    private func storedPortfolio(for addresses: [WatchedAddress], now: Date = .now) async -> Portfolio? {
+        guard !addresses.isEmpty, let stored = try? await cache?.holdings(on: network) else { return nil }
+        let byID = Dictionary(stored.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let holdings = addresses.compactMap { watched -> AddressHolding? in
+            guard let entry = byID[watched.id], now.timeIntervalSince(entry.observedAt) < Self.storedLifetime,
+                  let payload = try? JSONDecoder().decode(Payload.self, from: entry.payload),
+                  (try? payload.balance.validate()) != nil else { return nil }
+            return AddressHolding(
+                watched: watched, balance: payload.balance, transactions: payload.transactions,
+                observedAt: entry.observedAt, isStored: true
+            )
+        }
+        guard holdings.count == addresses.count else { return nil }
+        return try? Portfolio(holdings: holdings)
+    }
+
+    /// Only helps when offline, so a failure to store is not reported.
+    private func store(_ portfolio: Portfolio) async {
+        let entries = portfolio.holdings.compactMap { holding -> CachedHolding? in
+            let payload = Payload(balance: holding.balance, transactions: holding.transactions)
+            guard let data = try? JSONEncoder().encode(payload) else { return nil }
+            return CachedHolding(id: holding.id, payload: data, observedAt: holding.observedAt)
+        }
+        try? await cache?.replace(on: network, with: entries)
+    }
+
     /// Reads a few addresses at a time to stay within the server's rate limit.
     /// Fails if any address fails, because a partial total would be wrong.
     private func holdings(of addresses: [WatchedAddress]) async throws -> [AddressHolding] {
@@ -135,9 +198,7 @@ public final class PortfolioModel {
                 group.addTask {
                     // Validated again because the text comes from the database.
                     let address = try BitcoinAddress(watched.address, network: watched.network)
-                    let balance = try await reader.balance(of: address)
-                    let transactions = try await reader.recentTransactions(of: address)
-                    return (index, AddressHolding(watched: watched, balance: balance, transactions: transactions))
+                    return (index, try await Self.holding(of: watched, at: address, from: reader))
                 }
             }
             for _ in 0..<3 { startNext() }

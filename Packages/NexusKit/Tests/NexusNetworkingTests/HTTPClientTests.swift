@@ -32,7 +32,7 @@ private func response(_ status: Int, _ body: String = "") -> Result<HTTPResponse
         request = try HTTPRequest(url: #require(URL(string: "https://example.com/secret-address")))
     }
 
-    @Test(arguments: ["http://example.com", "file:///etc/passwd", "https:"])
+    @Test(arguments: ["http://example.com", "file:///etc/passwd", "https:", "http://localhost.example.com", "http://10.0.0.1"])
     func rejectsInsecureURLs(text: String) throws {
         let url = try #require(URL(string: text))
         #expect(throws: NetworkError.insecureURL) { try HTTPRequest(url: url) }
@@ -72,7 +72,7 @@ private func response(_ status: Int, _ body: String = "") -> Result<HTTPResponse
     @Test func doesNotRetryClientErrors() async {
         let transport = StubTransport([response(404), response(200)])
         let client = HTTPClient(transport: transport, sleep: { _ in })
-        await #expect(throws: NetworkError.unexpectedStatus(404)) { try await client.data(for: request) }
+        await #expect(throws: NetworkError.notFound) { try await client.data(for: request) }
         #expect(await transport.callCount == 1)
     }
 

@@ -1,4 +1,5 @@
 #if canImport(SwiftUI)
+import NexusBitcoin
 import NexusCore
 import NexusDesignSystem
 import NexusFeatures
@@ -144,10 +145,11 @@ private struct BalanceSummary: View {
             }
             if portfolio.pending != .zero {
                 HStack {
-                    StatusBadge("Pending", systemImage: "hourglass")
+                    StatusBadge("Unconfirmed", systemImage: "hourglass")
                     AmountText(portfolio.pending, isChange: true).font(.nexusAmount)
                 }
             }
+            FreshnessLabel(portfolio: portfolio)
             Text("Bitcoin only. Other assets aren’t connected yet.")
                 .font(.nexusCaption)
                 .foregroundStyle(Color.nexusTextSecondary)
@@ -233,12 +235,25 @@ struct NetworkStatusCard: View {
             Card {
                 LoadableView(state: session.status.state, retry: session.status.refresh) { snapshot in
                     DetailRow(session.network.displayName) {
-                        StatusBadge("Connected", systemImage: "checkmark", tone: .positive)
+                        StatusBadge(
+                            snapshot.chain.value.sync.title,
+                            systemImage: snapshot.chain.value.sync == .synced ? "checkmark" : "hourglass",
+                            tone: snapshot.chain.value.sync == .synced ? .positive : .warning
+                        )
                     }
                     DetailRow("Latest block", snapshot.tipHeight.formatted())
                         .accessibilityIdentifier("tip-height")
-                    DetailRow("Next block fee", rate(snapshot.fees.nextBlock))
-                    DetailRow("About 1 hour", rate(snapshot.fees.hour))
+                    if let mempool = snapshot.chain.value.mempool {
+                        DetailRow("Waiting transactions", mempool.transactionCount.formatted())
+                    }
+                    if let fees = snapshot.fees {
+                        DetailRow(FeeSpeed.fast.rawValue, rate(fees.value.nextBlock))
+                        DetailRow(FeeSpeed.standard.rawValue, rate(fees.value.halfHour))
+                        DetailRow(FeeSpeed.economy.rawValue, rate(fees.value.hour))
+                    } else {
+                        DetailRow("Fees", "Unavailable")
+                    }
+                    SourceRows(source: snapshot.chain.source, observedAt: snapshot.chain.observedAt)
                 }
             }
         }
@@ -271,6 +286,16 @@ struct SessionToolbar: ToolbarContent {
         #else
         ToolbarItem(placement: .navigation) { NetworkBadge(session.network) }
         #endif
+    }
+}
+
+extension ChainStatus.Sync {
+    var title: String {
+        switch self {
+        case .synced: "Synced"
+        case .syncing: "Syncing"
+        case .stale: "Out of date"
+        }
     }
 }
 #endif

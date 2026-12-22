@@ -66,14 +66,61 @@ enum NexusSchemaV2: VersionedSchema {
     }
 }
 
-enum NexusMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [NexusSchemaV1.self, NexusSchemaV2.self] }
-    static var stages: [MigrationStage] {
-        [.lightweight(fromVersion: NexusSchemaV1.self, toVersion: NexusSchemaV2.self)]
+/// Phase 3: adds the backend address and the offline cache.
+enum NexusSchemaV3: VersionedSchema {
+    static let versionIdentifier = Schema.Version(3, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        [NexusSchemaV1.WatchedAddressRecord.self, PreferencesRecord.self, CachedHoldingRecord.self]
+    }
+
+    /// Holds at most one row. The defaults fill in rows saved by earlier versions.
+    @Model
+    final class PreferencesRecord {
+        var network: String
+        var isAppLockEnabled: Bool
+        var lockDelay: Int = 0
+        var currency: String = "USD"
+        var unit: String = "bitcoin"
+        var hidesAmounts: Bool = false
+        var showsMarketPrices: Bool = true
+        var backendURL: String?
+
+        init(network: String, isAppLockEnabled: Bool) {
+            self.network = network
+            self.isAppLockEnabled = isAppLockEnabled
+        }
+    }
+
+    @Model
+    final class CachedHoldingRecord {
+        @Attribute(.unique) var id: UUID
+        var network: String
+        var payload: Data
+        var observedAt: Date
+
+        init(id: UUID, network: String, payload: Data, observedAt: Date) {
+            self.id = id
+            self.network = network
+            self.payload = payload
+            self.observedAt = observedAt
+        }
     }
 }
 
-typealias CurrentSchema = NexusSchemaV2
+enum NexusMigrationPlan: SchemaMigrationPlan {
+    static var schemas: [any VersionedSchema.Type] {
+        [NexusSchemaV1.self, NexusSchemaV2.self, NexusSchemaV3.self]
+    }
+    static var stages: [MigrationStage] {
+        [
+            .lightweight(fromVersion: NexusSchemaV1.self, toVersion: NexusSchemaV2.self),
+            .lightweight(fromVersion: NexusSchemaV2.self, toVersion: NexusSchemaV3.self),
+        ]
+    }
+}
+
+typealias CurrentSchema = NexusSchemaV3
 typealias WatchedAddressRecord = NexusSchemaV1.WatchedAddressRecord
-typealias PreferencesRecord = NexusSchemaV2.PreferencesRecord
+typealias PreferencesRecord = NexusSchemaV3.PreferencesRecord
+typealias CachedHoldingRecord = NexusSchemaV3.CachedHoldingRecord
 #endif

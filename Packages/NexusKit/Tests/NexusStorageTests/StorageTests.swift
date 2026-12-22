@@ -16,7 +16,8 @@ import Testing
             network: .signet, isAppLockEnabled: true, lockDelay: .fiveMinutes,
             display: DisplayPreferences(
                 currency: .jpy, unit: .satoshis, hidesAmounts: true, showsMarketPrices: false
-            )
+            ),
+            backendURL: URL(string: "https://wallet.example.com")
         )
 
         let first = try Persistence(.file(file))
@@ -27,6 +28,27 @@ import Testing
         #expect(try await second.watchlist.addresses(on: .testnet4) == [sample])
         #expect(try await second.watchlist.addresses(on: .signet).isEmpty)
         #expect(try await second.preferences.load() == changed)
+    }
+
+    @Test func cachesHoldingsPerNetwork() async throws {
+        let persistence = try Persistence(.inMemory)
+        try await persistence.watchlist.add(sample)
+        let first = CachedHolding(id: sample.id, payload: Data("1".utf8), observedAt: Date(timeIntervalSince1970: 1))
+        let other = CachedHolding(id: UUID(), payload: Data("2".utf8), observedAt: Date(timeIntervalSince1970: 2))
+        try await persistence.cache.replace(on: .testnet4, with: [first])
+        try await persistence.cache.replace(on: .mainnet, with: [other])
+        #expect(try await persistence.cache.holdings(on: .testnet4) == [first])
+
+        let updated = CachedHolding(id: sample.id, payload: Data("3".utf8), observedAt: Date(timeIntervalSince1970: 3))
+        try await persistence.cache.replace(on: .testnet4, with: [updated])
+        #expect(try await persistence.cache.holdings(on: .testnet4) == [updated])
+
+        // Removing an address removes what was cached for it.
+        try await persistence.watchlist.remove(id: sample.id)
+        #expect(try await persistence.cache.holdings(on: .testnet4).isEmpty)
+        #expect(try await persistence.cache.holdings(on: .mainnet) == [other])
+        try await persistence.cache.removeAll()
+        #expect(try await persistence.cache.holdings(on: .mainnet).isEmpty)
     }
 
     @Test func upgradesPhase1Database() async throws {

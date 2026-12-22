@@ -6,17 +6,21 @@ public struct Preferences: Hashable, Sendable {
     public var isAppLockEnabled: Bool
     public var lockDelay: LockDelay
     public var display: DisplayPreferences
+    /// The NexusWallet backend to use, or `nil` for the public service.
+    public var backendURL: URL?
 
     public init(
         network: BitcoinNetwork = .default,
         isAppLockEnabled: Bool = false,
         lockDelay: LockDelay = .immediately,
-        display: DisplayPreferences = DisplayPreferences()
+        display: DisplayPreferences = DisplayPreferences(),
+        backendURL: URL? = nil
     ) {
         self.network = network
         self.isAppLockEnabled = isAppLockEnabled
         self.lockDelay = lockDelay
         self.display = display
+        self.backendURL = backendURL
     }
 }
 

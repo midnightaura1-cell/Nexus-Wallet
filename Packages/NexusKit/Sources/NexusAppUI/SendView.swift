@@ -71,6 +71,6 @@ private struct SendForm: View {
     }
 
     private var available: Satoshis? { session.portfolio.state.value?.confirmed }
-    private var fees: FeeEstimates? { session.status.state.value?.fees }
+    private var fees: FeeEstimates? { session.status.state.value?.fees?.value }
 }
 #endif

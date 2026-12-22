@@ -58,6 +58,7 @@ struct WalletView: View {
 struct AssetDetailView: View {
     let asset: Asset
     @Environment(WalletSession.self) private var session
+    @State private var isAddingAddress = false
 
     var body: some View {
         List {
@@ -81,7 +82,7 @@ struct AssetDetailView: View {
             }
             .listRowBackground(Color.nexusSurface)
 
-            if asset == .bitcoin { WatchedAddressesSection() }
+            if asset == .bitcoin { WatchedAddressesSection(isAdding: $isAddingAddress) }
 
             Section("Token information") {
                 DetailRow("Symbol", asset.symbol)
@@ -96,6 +97,8 @@ struct AssetDetailView: View {
             .listRowBackground(Color.nexusSurface)
         }
         .nexusListStyle()
+        // On the list, because a sheet on a section is attached to each of its rows.
+        .sheet(isPresented: $isAddingAddress) { AddAddressView() }
         #if os(iOS)
         .navigationTitle(asset.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -105,7 +108,7 @@ struct AssetDetailView: View {
 
 private struct WatchedAddressesSection: View {
     @Environment(WalletSession.self) private var session
-    @State private var isAdding = false
+    @Binding var isAdding: Bool
 
     var body: some View {
         Section {
@@ -146,7 +149,6 @@ private struct WatchedAddressesSection: View {
             Text("Watched addresses")
         }
         .listRowBackground(Color.nexusSurface)
-        .sheet(isPresented: $isAdding) { AddAddressView() }
     }
 
     private func remove(_ watched: WatchedAddress) {

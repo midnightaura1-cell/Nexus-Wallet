@@ -123,16 +123,46 @@ private func holding(
 
 private actor SwitchableReader: BlockchainReader, PriceReader {
     var isOnline = true
+    let transactionCount: Int
+    let observedAt: Date
+
+    init(transactionCount: Int = 0, observedAt: Date = .now) {
+        self.transactionCount = transactionCount
+        self.observedAt = observedAt
+    }
+
     func goOffline() { isOnline = false }
     private func check() throws { if !isOnline { throw NetworkError.unreachable } }
 
-    func tipHeight() throws -> Int { 1 }
-    func feeEstimates() throws -> FeeEstimates { FeeEstimates(nextBlock: 1, halfHour: 1, hour: 1) }
-    func balance(of address: BitcoinAddress) throws -> AddressBalance {
+    func chainStatus() throws -> Observed<ChainStatus> { throw NetworkError.timedOut }
+    func feeEstimates() throws -> Observed<FeeEstimates> { throw NetworkError.timedOut }
+    func balance(of address: BitcoinAddress) throws -> Observed<AddressBalance> {
         try check()
-        return AddressBalance(confirmed: Satoshis(50_000_000), pending: .zero, transactionCount: 0)
+        return Observed(
+            AddressBalance(confirmed: Satoshis(50_000_000), pending: .zero, transactionCount: transactionCount),
+            network: address.network, source: "test", observedAt: observedAt
+        )
     }
-    func recentTransactions(of address: BitcoinAddress) throws -> [AddressTransaction] { [] }
+    func unspentOutputs(of address: BitcoinAddress) throws -> Observed<[UnspentOutput]> { throw NetworkError.timedOut }
+    func transaction(_ id: TransactionID) throws -> Observed<BitcoinTransaction> { throw NetworkError.timedOut }
+    /// Pages of 10 transactions.
+    func transactions(of address: BitcoinAddress, after cursor: TransactionID?) throws -> Observed<TransactionPage> {
+        try check()
+        let first = cursor.flatMap { Int($0.text) } ?? 0
+        let items = (first..<min(first + 10, transactionCount)).compactMap { index -> BitcoinTransaction? in
+            let digits = String(index + 1)
+            guard let id = TransactionID(String(repeating: "0", count: 64 - digits.count) + digits) else { return nil }
+            return BitcoinTransaction(
+                id: id, block: nil, tipHeight: 1, fee: .zero, virtualSize: 1,
+                inputs: [.init(transactionID: nil, index: nil, address: nil, value: nil)],
+                outputs: [.init(index: 0, address: address.text, value: Satoshis(1))]
+            )
+        }
+        return Observed(
+            TransactionPage(transactions: items, next: items.last?.id), network: address.network, source: "test",
+            observedAt: observedAt
+        )
+    }
     func price(in currency: FiatCurrency) throws -> Decimal { try check(); return 40_000 }
     func history(in currency: FiatCurrency) throws -> [PricePoint] { throw NetworkError.timedOut }
 }
@@ -166,6 +196,50 @@ private actor FixedWatchlist: WatchlistRepository {
         #expect(model.value(of: Satoshis(50_000_000)) == nil)
         await model.refreshMarket(display: DisplayPreferences())
         #expect(model.value(of: Satoshis(50_000_000)) == 20_000)
+    }
+
+    @Test(arguments: [(0, 0), (7, 7), (25, 25), (250, 100)])
+    func loadsTransactionPages(available: Int, expected: Int) async {
+        let model = makeModel(.mainnet, SwitchableReader(transactionCount: available))
+        await model.refreshBalances()
+        #expect(model.state.value?.activity.count == expected)
+    }
+
+    @Test(arguments: [(3600.0, true), (25 * 3600.0, false)])
+    func offlineStartShowsRecentStoredData(age: TimeInterval, isShown: Bool) async {
+        let cache = FakeCache()
+        let watchlist = FixedWatchlist(saved: [WatchedAddress(label: "A", address: addressText, network: .mainnet)])
+        let reader = SwitchableReader(transactionCount: 3, observedAt: .now.addingTimeInterval(-age))
+        func makeModel() -> PortfolioModel {
+            PortfolioModel(
+                network: .mainnet, reader: reader, priceReader: reader, watchlist: watchlist, cache: cache
+            )
+        }
+        await makeModel().refreshBalances()
+        await reader.goOffline()
+
+        let model = makeModel()
+        await model.refreshBalances()
+        #expect((model.state.value != nil) == isShown)
+        guard isShown, let portfolio = model.state.value else { return }
+        #expect(portfolio.confirmed == Satoshis(50_000_000))
+        #expect(portfolio.activity.count == 3)
+        #expect(portfolio.isStored && !portfolio.isLive())
+        #expect(model.refreshError != nil)
+    }
+
+    @Test func liveMeansRecentlyConfirmed() throws {
+        let now = Date.now
+        func portfolio(age: TimeInterval, isStored: Bool = false) throws -> Portfolio {
+            let fresh = holding("A", confirmed: 1, [transaction("a", 1, daysAgo: 1)])
+            return try Portfolio(holdings: [fresh, AddressHolding(
+                watched: fresh.watched, balance: fresh.balance, transactions: fresh.transactions,
+                observedAt: now.addingTimeInterval(-age), isStored: isStored
+            )])
+        }
+        #expect(try portfolio(age: 60).isLive(at: now))
+        #expect(try !portfolio(age: 200).isLive(at: now))
+        #expect(try !portfolio(age: 0, isStored: true).isLive(at: now))
     }
 
     @Test func pricesCanBeTurnedBackOn() async {

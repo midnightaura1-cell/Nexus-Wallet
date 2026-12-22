@@ -38,10 +38,12 @@ public struct HTTPClient: Sendable {
         }
     }
 
-    public func json<Value: Decodable>(_ type: Value.Type, for request: HTTPRequest) async throws -> Value {
+    public func json<Value: Decodable>(
+        _ type: Value.Type, for request: HTTPRequest, decoder: JSONDecoder = JSONDecoder()
+    ) async throws -> Value {
         let body = try await data(for: request)
         do {
-            return try JSONDecoder().decode(type, from: body)
+            return try decoder.decode(type, from: body)
         } catch {
             // The decoding error is dropped because it can quote the response.
             logger.log(LogEvent(.error, .network, "Response could not be decoded"))
@@ -55,6 +57,8 @@ public struct HTTPClient: Sendable {
         let response = try await transport.send(request)
         switch response.statusCode {
         case 200...299: break
+        case 401, 403: throw NetworkError.unauthorized
+        case 404: throw NetworkError.notFound
         case 429: throw NetworkError.rateLimited
         default: throw NetworkError.unexpectedStatus(response.statusCode)
         }

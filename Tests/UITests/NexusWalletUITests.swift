@@ -101,14 +101,31 @@ final class NexusWalletUITests: XCTestCase {
         XCTAssertFalse(submit.isEnabled)
     }
 
+    func testBackendNeedsASecureAddress() {
+        let app = launchApp()
+        open("Settings", in: app)
+        press(element("settings-Network", in: app))
+        press(element("connect-backend", in: app))
+        type("http://example.com", into: "backend-address", in: app)
+        type("token", into: "backend-token", in: app)
+        press(element("save-backend", in: app))
+        XCTAssertTrue(element("backend-token-error", in: app).waitForExistence(timeout: 10))
+    }
+
     // MARK: Accessibility and layout
 
     func testPagesPassAccessibilityAudit() throws {
         let app = launchApp()
-        for page in ["Dashboard", "Wallet", "Activity", "Settings"] {
+        let pages = ["Dashboard", "Wallet", "Activity", "Settings"]
+        for page in pages {
             open(page, in: app)
             assertTitle(page, in: app)
-            try app.performAccessibilityAudit()
+            continueAfterFailure = true // Report every issue, not just the first.
+            try app.performAccessibilityAudit { issue in
+                // iOS draws the tab bar itself, over whatever scrolls behind it.
+                issue.auditType == .contrast && pages.contains(issue.element?.label ?? "")
+            }
+            continueAfterFailure = false
         }
     }
 
@@ -151,8 +168,9 @@ final class NexusWalletUITests: XCTestCase {
         press(element("page-\(flow)", in: app))
         #else
         let button = element("action-\(flow)", in: app)
-        XCTAssertTrue(button.waitForExistence(timeout: 10))
-        for _ in 0..<5 where !button.isHittable { app.swipeUp() }
+        XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 10))
+        // With large text the buttons start below the screen, and are created on scrolling.
+        for _ in 0..<8 where !(button.exists && button.isHittable) { app.swipeUp() }
         press(button)
         #endif
     }

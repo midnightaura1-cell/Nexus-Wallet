@@ -6,8 +6,11 @@ import Observation
 @Observable
 public final class NetworkStatusModel {
     public struct Snapshot: Equatable, Sendable {
-        public let tipHeight: Int
-        public let fees: FeeEstimates
+        public let chain: Observed<ChainStatus>
+        /// `nil` if the provider has no estimate. None is made up.
+        public let fees: Observed<FeeEstimates>?
+
+        public var tipHeight: Int { chain.value.latestBlock.height }
     }
 
     public private(set) var state: Loadable<Snapshot> = .loading
@@ -20,10 +23,10 @@ public final class NetworkStatusModel {
     public func refresh() async {
         let reader = reader
         let result = await Loadable<Snapshot>.result(of: {
-            async let height = reader.tipHeight()
-            async let fees = reader.feeEstimates()
-            return Snapshot(tipHeight: try await height, fees: try await fees)
+            async let fees = try? reader.feeEstimates()
+            return Snapshot(chain: try await reader.chainStatus(), fees: await fees)
         })
+        // A failure replaces older numbers: "connected" must always be true now.
         if let result { state = result }
     }
 }

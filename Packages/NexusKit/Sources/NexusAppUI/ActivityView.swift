@@ -1,4 +1,6 @@
 #if canImport(SwiftUI)
+import NexusBitcoin
+import NexusCore
 import NexusDesignSystem
 import NexusFeatures
 import SwiftUI
@@ -94,6 +96,15 @@ struct ActivityRow: View {
 struct ActivityDetailView: View {
     let item: ActivityItem
     @Environment(WalletSession.self) private var session
+    @State private var details: RemoteValue<BitcoinTransaction>
+
+    init(item: ActivityItem, reader: any BlockchainReader) {
+        self.item = item
+        _details = State(initialValue: RemoteValue {
+            guard let id = TransactionID(item.id) else { throw AppError.unexpected }
+            return try await reader.transaction(id)
+        })
+    }
 
     var body: some View {
         List {
@@ -129,9 +140,61 @@ struct ActivityDetailView: View {
                 CopyButton("Copy Transaction ID", text: item.id)
             }
             .listRowBackground(Color.nexusSurface)
+            LoadableView(state: details.state, retry: details.load) { observed in
+                parts(of: observed.value)
+                Section("Source") {
+                    SourceRows(source: observed.source, observedAt: observed.observedAt)
+                }
+            }
+            .listRowBackground(Color.nexusSurface)
         }
         .nexusListStyle()
+        .task { await details.load() }
+        .refreshable {
+            await details.load()
+            await session.refreshChain()
+        }
         .navigationTitle(item.direction == .received ? "Received" : "Sent")
+    }
+
+    @ViewBuilder
+    private func parts(of transaction: BitcoinTransaction) -> some View {
+        Section("From") {
+            ForEach(transaction.inputs.indices, id: \.self) { index in
+                let input = transaction.inputs[index]
+                part(
+                    input.isCoinbase ? "Newly mined" : input.address ?? "No address",
+                    value: input.value, note: nil
+                )
+            }
+        }
+        Section("To") {
+            ForEach(transaction.outputs, id: \.index) { output in
+                part(
+                    output.address ?? "No address", value: output.value,
+                    note: output.isSpent.map { $0 ? "Spent" : "Unspent" }
+                )
+            }
+        }
+        Section("Size") {
+            DetailRow("Virtual size", "\(transaction.virtualSize.formatted()) vB")
+        }
+    }
+
+    private func part(_ title: String, value: Satoshis?, note: String?) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.tight) {
+            Text(verbatim: title)
+                .font(.nexusCode)
+                .foregroundStyle(Color.nexusTextPrimary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            HStack {
+                if let value { AmountText(value).font(.nexusCaption) }
+                Spacer()
+                if let note { Text(verbatim: note).font(.nexusCaption).foregroundStyle(Color.nexusTextSecondary) }
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var confirmations: Int? {

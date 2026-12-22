@@ -3,7 +3,7 @@ import SwiftUI
 
 /// A labelled text field that shows its own validation error.
 public struct InputField<Accessory: View>: View {
-    public enum Kind: Sendable { case text, address, amount }
+    public enum Kind: Sendable { case text, address, amount, secret }
 
     private let title: String
     private let prompt: String
@@ -17,7 +17,7 @@ public struct InputField<Accessory: View>: View {
     /// - Parameter identifier: Accessibility identifier for UI tests.
     public init(
         _ title: String, prompt: String = "", text: Binding<String>, kind: Kind = .text, error: String? = nil,
-        identifier: String, @ViewBuilder accessory: () -> Accessory = { EmptyView() }
+        identifier: String, @ViewBuilder accessory: () -> Accessory
     ) {
         self.title = title
         self.prompt = prompt
@@ -51,11 +51,21 @@ public struct InputField<Accessory: View>: View {
         }
     }
 
+    @ViewBuilder
+    private var input: some View {
+        let prompt = Text(prompt).foregroundStyle(Color.nexusTextSecondary)
+        if kind == .secret {
+            SecureField(title, text: $text, prompt: prompt)
+        } else {
+            TextField(title, text: $text, prompt: prompt)
+        }
+    }
+
     private var field: some View {
-        TextField(title, text: $text, prompt: Text(prompt).foregroundStyle(Color.nexusTextSecondary))
+        input
             .labelsHidden()
             .textFieldStyle(.plain)
-            .font(kind == .address ? .nexusCode : .nexusAmount)
+            .font(kind == .address || kind == .secret ? .nexusCode : .nexusAmount)
             .foregroundStyle(Color.nexusTextPrimary)
             .autocorrectionDisabled(kind != .text)
             #if os(iOS)
@@ -76,6 +86,17 @@ public struct InputField<Accessory: View>: View {
     private var borderColor: Color {
         if error != nil { return .nexusWarning }
         return isFocused ? .nexusAccent : .nexusStroke
+    }
+}
+
+extension InputField where Accessory == EmptyView {
+    public init(
+        _ title: String, prompt: String = "", text: Binding<String>, kind: Kind = .text, error: String? = nil,
+        identifier: String
+    ) {
+        self.init(title, prompt: prompt, text: text, kind: kind, error: error, identifier: identifier) {
+            EmptyView()
+        }
     }
 }
 #endif

@@ -39,6 +39,16 @@ public enum AppError: Error, Equatable, Sendable {
             "The Bitcoin network took too long to respond. Try again."
         case .network(.rateLimited):
             "Too many requests. Wait a minute and try again."
+        case .network(.unauthorized):
+            "The backend refused the access token. Check it in Settings › Network."
+        case .network(.notFound):
+            "The blockchain service doesn’t know that address or transaction."
+        case .network(.networkMismatch):
+            "The server answered for a different Bitcoin network, so its data was discarded."
+        case .network(.unexpectedStatus(500...599)):
+            "The blockchain service isn’t available or is still syncing. Try again later."
+        case .network(.insecureURL):
+            "Enter a server address that starts with https://."
         case .network:
             "The blockchain service returned something unexpected. Try again later."
         case .address(.malformed):

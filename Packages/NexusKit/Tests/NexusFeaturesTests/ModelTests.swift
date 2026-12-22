@@ -16,10 +16,14 @@ private struct StubAuthenticator: UserAuthenticator {
 
 private struct FailingReader: BlockchainReader {
     let error: any Error & Sendable
-    func tipHeight() async throws -> Int { throw error }
-    func feeEstimates() async throws -> FeeEstimates { throw error }
-    func balance(of address: BitcoinAddress) async throws -> AddressBalance { throw error }
-    func recentTransactions(of address: BitcoinAddress) async throws -> [AddressTransaction] { throw error }
+    func chainStatus() async throws -> Observed<ChainStatus> { throw error }
+    func feeEstimates() async throws -> Observed<FeeEstimates> { throw error }
+    func balance(of address: BitcoinAddress) async throws -> Observed<AddressBalance> { throw error }
+    func unspentOutputs(of address: BitcoinAddress) async throws -> Observed<[UnspentOutput]> { throw error }
+    func transactions(
+        of address: BitcoinAddress, after cursor: TransactionID?
+    ) async throws -> Observed<TransactionPage> { throw error }
+    func transaction(_ id: TransactionID) async throws -> Observed<BitcoinTransaction> { throw error }
 }
 
 private actor FakePreferences: PreferencesRepository {
@@ -47,20 +51,56 @@ private actor FakeWatchlist: WatchlistRepository {
     func remove(id: WatchedAddress.ID) { saved.removeAll { $0.id == id } }
 }
 
+/// Answers only through a backend that was given the right token.
+private struct TokenReader: BlockchainReader {
+    let connection: BackendConnection?
+    func chainStatus() async throws -> Observed<ChainStatus> {
+        guard connection?.accessToken?.reveal() == "good" else { throw NetworkError.unauthorized }
+        let block = ChainStatus.Block(height: 1, hash: BitcoinNetwork.testnet4.genesisHash, time: .now)
+        return Observed(
+            ChainStatus(latestBlock: block, sync: .synced, progress: 1, mempool: nil),
+            network: .testnet4, source: "test"
+        )
+    }
+    func feeEstimates() async throws -> Observed<FeeEstimates> { throw NetworkError.notFound }
+    func balance(of address: BitcoinAddress) async throws -> Observed<AddressBalance> { throw NetworkError.notFound }
+    func unspentOutputs(of address: BitcoinAddress) async throws -> Observed<[UnspentOutput]> {
+        throw NetworkError.notFound
+    }
+    func transactions(
+        of address: BitcoinAddress, after cursor: TransactionID?
+    ) async throws -> Observed<TransactionPage> { throw NetworkError.notFound }
+    func transaction(_ id: TransactionID) async throws -> Observed<BitcoinTransaction> { throw NetworkError.notFound }
+}
+
+/// Like the Keychain in a build without a signing team.
+private struct UnsignedStore: SecureStore {
+    func secret(for key: SecureStoreKey) async throws -> Sensitive<Data>? { throw SecureStoreError.missingEntitlement }
+    func save(_ secret: Sensitive<Data>, for key: SecureStoreKey) async throws {
+        throw SecureStoreError.missingEntitlement
+    }
+    func remove(_ key: SecureStoreKey) async throws { throw SecureStoreError.missingEntitlement }
+}
+
 @MainActor
 private func makeApp(
     preferences: Preferences = Preferences(),
     loadError: StorageError? = nil,
-    authenticationError: AuthenticationError? = nil
+    authenticationError: AuthenticationError? = nil,
+    secureStore: any SecureStore = InMemorySecureStore(),
+    makeReader: @escaping @Sendable (BitcoinNetwork, BackendConnection?) -> any BlockchainReader = { _, _ in
+        FailingReader(error: NetworkError.unreachable)
+    }
 ) throws -> AppModel {
     AppModel(dependencies: AppDependencies(
         configuration: try AppConfiguration(info: ["CFBundleIdentifier": "test"]),
         logger: SilentLogger(),
-        makeReader: { _ in FailingReader(error: NetworkError.unreachable) },
+        makeReader: makeReader,
         priceReader: OfflineReader(),
         watchlist: FakeWatchlist(),
         preferences: FakePreferences(preferences, loadError: loadError),
-        secureStore: InMemorySecureStore(),
+        cache: FakeCache(),
+        secureStore: secureStore,
         authenticator: StubAuthenticator(error: authenticationError)
     ))
 }
@@ -193,6 +233,57 @@ private func makeApp(
             Issue.record("Cancellation must not be shown as an error")
             return
         }
+    }
+}
+
+@MainActor
+@Suite struct BackendConnectionTests {
+    private let backend = "https://wallet.example.com"
+
+    @Test func connectsOnlyAfterTheServerAnswers() async throws {
+        let store = InMemorySecureStore()
+        let app = try makeApp(secureStore: store, makeReader: { TokenReader(connection: $1) })
+        await app.start()
+        let version = app.readerVersion
+
+        #expect(await app.connectBackend(address: backend, token: "bad") == false)
+        #expect(app.preferences.backendURL == nil)
+        #expect(app.errorMessage?.contains("token") == true)
+        #expect(await store.secret(for: AppModel.tokenKey) == nil)
+
+        #expect(await app.connectBackend(address: "wallet.example.com", token: " good "))
+        #expect(app.preferences.backendURL?.absoluteString == backend)
+        #expect(app.readerVersion > version)
+        #expect(await store.secret(for: AppModel.tokenKey)?.reveal() == Data("good".utf8))
+        #expect(try await app.reader.chainStatus().value.sync == .synced)
+
+        await app.disconnectBackend()
+        #expect(app.preferences.backendURL == nil)
+        #expect(await store.secret(for: AppModel.tokenKey) == nil)
+    }
+
+    @Test func neverFallsBackToThePublicServiceSilently() async throws {
+        let app = try makeApp(
+            preferences: Preferences(backendURL: URL(string: backend)), makeReader: { network, connection in
+                if connection == nil { return FailingReader(error: NetworkError.unreachable) }
+                return TokenReader(connection: connection)
+            }
+        )
+        await app.start() // The token is missing.
+        await #expect(throws: NetworkError.unauthorized) { try await app.reader.chainStatus() }
+    }
+
+    @Test func worksUntilQuitWithoutAKeychain() async throws {
+        let app = try makeApp(secureStore: UnsignedStore(), makeReader: { TokenReader(connection: $1) })
+        await app.start()
+        #expect(await app.connectBackend(address: backend, token: "good"))
+        #expect(app.isTokenTemporary)
+    }
+
+    @Test(arguments: ["http://example.com", "ftp://example.com", "https://user:pw@example.com", "", "https://a.b?x=1"])
+    func rejectsUnsafeServerAddresses(address: String) async throws {
+        let app = try makeApp(makeReader: { TokenReader(connection: $1) })
+        #expect(await app.connectBackend(address: address, token: "good") == false)
     }
 }
 

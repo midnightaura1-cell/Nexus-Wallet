@@ -38,6 +38,10 @@ actor SwiftDataWatchlistRepository: WatchlistRepository {
             predicate: #Predicate { $0.id == id }
         ))
         for record in records { modelContext.delete(record) }
+        let cached = try modelContext.read(FetchDescriptor<CachedHoldingRecord>(
+            predicate: #Predicate { $0.id == id }
+        ))
+        for record in cached { modelContext.delete(record) }
         try modelContext.commit()
     }
 }
@@ -63,7 +67,11 @@ actor SwiftDataPreferencesRepository: PreferencesRepository {
                 unit: unit,
                 hidesAmounts: record.hidesAmounts,
                 showsMarketPrices: record.showsMarketPrices
-            )
+            ),
+            backendURL: try record.backendURL.map { text in
+                guard let url = URL(string: text) else { throw StorageError.unreadable }
+                return url
+            }
         )
     }
 
@@ -84,7 +92,45 @@ actor SwiftDataPreferencesRepository: PreferencesRepository {
         record.unit = preferences.display.unit.rawValue
         record.hidesAmounts = preferences.display.hidesAmounts
         record.showsMarketPrices = preferences.display.showsMarketPrices
+        record.backendURL = preferences.backendURL?.absoluteString
         try modelContext.commit()
+    }
+}
+
+@ModelActor
+actor SwiftDataHoldingCache: HoldingCache {
+    func holdings(on network: BitcoinNetwork) throws -> [CachedHolding] {
+        try records(on: network).map {
+            CachedHolding(id: $0.id, payload: $0.payload, observedAt: $0.observedAt)
+        }
+    }
+
+    func replace(on network: BitcoinNetwork, with holdings: [CachedHolding]) throws {
+        var existing = Dictionary(try records(on: network).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for holding in holdings {
+            if let record = existing.removeValue(forKey: holding.id) {
+                record.payload = holding.payload
+                record.observedAt = holding.observedAt
+            } else {
+                modelContext.insert(CachedHoldingRecord(
+                    id: holding.id, network: network.rawValue, payload: holding.payload, observedAt: holding.observedAt
+                ))
+            }
+        }
+        for record in existing.values { modelContext.delete(record) }
+        try modelContext.commit()
+    }
+
+    func removeAll() throws {
+        for record in try modelContext.read(FetchDescriptor<CachedHoldingRecord>()) { modelContext.delete(record) }
+        try modelContext.commit()
+    }
+
+    private func records(on network: BitcoinNetwork) throws -> [CachedHoldingRecord] {
+        let name = network.rawValue
+        return try modelContext.read(FetchDescriptor<CachedHoldingRecord>(
+            predicate: #Predicate { $0.network == name }
+        ))
     }
 }
 

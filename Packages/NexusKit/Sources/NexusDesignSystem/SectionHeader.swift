@@ -6,7 +6,7 @@ public struct SectionHeader<Trailing: View>: View {
     private let title: String
     private let trailing: Trailing
 
-    public init(_ title: String, @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
+    public init(_ title: String, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
         self.trailing = trailing()
     }
@@ -20,6 +20,12 @@ public struct SectionHeader<Trailing: View>: View {
             Spacer()
             trailing
         }
+    }
+}
+
+extension SectionHeader where Trailing == EmptyView {
+    public init(_ title: String) {
+        self.init(title) { EmptyView() }
     }
 }
 #endif

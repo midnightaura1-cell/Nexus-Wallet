@@ -43,6 +43,18 @@ public struct Satoshis: Hashable, Comparable, Codable, Sendable {
     }
 }
 
+/// Coded as a plain number of satoshis.
+extension Satoshis {
+    public init(from decoder: any Decoder) throws {
+        self.init(try decoder.singleValueContainer().decode(Int64.self))
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(value)
+    }
+}
+
 /// How bitcoin amounts are written.
 public enum BitcoinUnit: String, CaseIterable, Identifiable, Sendable {
     case bitcoin, satoshis

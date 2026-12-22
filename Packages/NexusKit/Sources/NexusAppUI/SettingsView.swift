@@ -127,7 +127,7 @@ private struct SecuritySettings: View {
 
 private struct NetworkSettings: View {
     @Environment(AppModel.self) private var app
-    @Environment(WalletSession.self) private var session
+    @State private var isConnecting = false
 
     var body: some View {
         SettingsForm(title: "Network") {
@@ -137,22 +137,16 @@ private struct NetworkSettings: View {
                 } set: { @MainActor network in
                     Task { await app.selectNetwork(network) }
                 }) {
-                    ForEach(BitcoinNetwork.allCases) { Text($0.displayName).tag($0) }
+                    ForEach(BitcoinNetwork.selectable) { Text($0.displayName).tag($0) }
                 }
                 .accessibilityIdentifier("network-picker")
             } footer: {
                 Text("Mainnet uses real bitcoin. Testnet4 and Signet coins have no value. Each has its own addresses.")
                     .foregroundStyle(Color.nexusTextSecondary)
             }
-            Section("Connection") {
-                DetailRow("Server", app.dependencies.configuration.blockchainServiceURL.host() ?? "Unknown")
-                switch session.status.state {
-                case .loading: DetailRow("Status", "Connecting…")
-                case .failed: DetailRow("Status", "Not reachable")
-                case .loaded(let snapshot): DetailRow("Latest block", snapshot.tipHeight.formatted())
-                }
-            }
+            BackendSection(isConnecting: $isConnecting)
         }
+        .sheet(isPresented: $isConnecting) { ConnectBackendView() }
     }
 }
 
@@ -167,11 +161,13 @@ private struct PrivacySettings: View {
             Section {
                 DisplayToggle(title: "Market prices", keyPath: \.showsMarketPrices)
             } footer: {
-                Text("Downloads Bitcoin prices on Mainnet. The request doesn’t include your addresses.")
+                Text("Downloads Bitcoin prices from mempool.space on Mainnet, also when you use your own backend. The request doesn’t include your addresses.")
                     .foregroundStyle(Color.nexusTextSecondary)
             }
             Section("What is shared") {
                 Text("The server can see the addresses you look up and your IP address, and could link them.")
+                    .foregroundStyle(Color.nexusTextPrimary)
+                Text("Balances are saved on this device for up to a day, to show them without a connection.")
                     .foregroundStyle(Color.nexusTextPrimary)
                 Text("NexusWallet has no analytics, tracking or accounts.")
                     .foregroundStyle(Color.nexusTextPrimary)

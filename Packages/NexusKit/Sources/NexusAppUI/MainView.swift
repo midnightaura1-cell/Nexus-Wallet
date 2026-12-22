@@ -85,6 +85,12 @@ extension EnvironmentValues {
 struct MainView: View {
     let app: AppModel
     @State private var session: WalletSession
+    @Environment(\.scenePhase) private var scenePhase
+
+    private struct Activity: Equatable {
+        let session: ObjectIdentifier
+        let isActive: Bool
+    }
 
     init(app: AppModel) {
         self.app = app
@@ -99,10 +105,12 @@ struct MainView: View {
             .environment(session)
             .environment(\.bitcoinUnit, app.preferences.display.unit)
             .environment(\.hidesAmounts, app.preferences.display.hidesAmounts)
-            .task(id: ObjectIdentifier(session)) {
-                await session.refresh(display: app.preferences.display)
+            .task(id: Activity(session: ObjectIdentifier(session), isActive: scenePhase != .background)) {
+                // Cancelled in the background and when the session is replaced.
+                guard scenePhase != .background else { return }
+                await session.keepFresh { app.preferences.display }
             }
-            .onChange(of: app.preferences.network) {
+            .onChange(of: app.readerVersion) {
                 session = WalletSession(
                     network: app.preferences.network, reader: app.reader, dependencies: app.dependencies
                 )
@@ -179,8 +187,25 @@ extension View {
     fileprivate func appDestinations() -> some View {
         navigationDestination(for: Asset.self) { AssetDetailView(asset: $0) }
             .navigationDestination(for: WatchedAddress.self) { AddressDetailView(watched: $0) }
-            .navigationDestination(for: ActivityItem.self) { ActivityDetailView(item: $0) }
+            .navigationDestination(for: ActivityItem.self) { ActivityDestination(item: $0) }
+            .navigationDestination(for: UnspentOutputsRoute.self) { UnspentOutputsDestination(route: $0) }
             .navigationDestination(for: SettingsPage.self) { $0.screen }
     }
+}
+
+// These hand the current reader to screens that load data of their own.
+
+private struct ActivityDestination: View {
+    let item: ActivityItem
+    @Environment(WalletSession.self) private var session
+
+    var body: some View { ActivityDetailView(item: item, reader: session.reader) }
+}
+
+private struct UnspentOutputsDestination: View {
+    let route: UnspentOutputsRoute
+    @Environment(WalletSession.self) private var session
+
+    var body: some View { UnspentOutputsView(watched: route.watched, reader: session.reader) }
 }
 #endif

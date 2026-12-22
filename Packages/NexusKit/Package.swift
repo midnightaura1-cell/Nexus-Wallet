@@ -20,9 +20,9 @@ let package = Package(
     targets: [
         .target(name: "NexusCore"),
         .target(name: "NexusDesignSystem", dependencies: ["NexusCore"]),
-        .target(name: "NexusNetworking", dependencies: ["NexusCore"]),
+        .target(name: "NexusNetworking", dependencies: ["NexusCore", "NexusSecurity"]),
         .target(name: "NexusSecurity"),
-        .target(name: "NexusBitcoin", dependencies: ["NexusCore", "NexusNetworking"]),
+        .target(name: "NexusBitcoin", dependencies: ["NexusCore", "NexusNetworking", "NexusSecurity"]),
         .target(name: "NexusStorage", dependencies: ["NexusCore"]),
         .target(
             name: "NexusFeatures",
@@ -37,7 +37,7 @@ let package = Package(
         .testTarget(name: "NexusDesignSystemTests", dependencies: ["NexusDesignSystem"]),
         .testTarget(name: "NexusNetworkingTests", dependencies: ["NexusCore", "NexusNetworking"]),
         .testTarget(name: "NexusSecurityTests", dependencies: ["NexusSecurity"]),
-        .testTarget(name: "NexusBitcoinTests", dependencies: ["NexusBitcoin"]),
+        .testTarget(name: "NexusBitcoinTests", dependencies: ["NexusBitcoin", "NexusSecurity"]),
         .testTarget(name: "NexusStorageTests", dependencies: ["NexusStorage"]),
         .testTarget(name: "NexusFeaturesTests", dependencies: ["NexusFeatures"]),
     ],

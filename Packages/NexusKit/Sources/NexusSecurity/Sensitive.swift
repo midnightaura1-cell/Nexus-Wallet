@@ -12,6 +12,10 @@ public struct Sensitive<Value: Sendable>: Sendable, CustomStringConvertible, Cus
 
     public func reveal() -> Value { value }
 
+    public func map<New: Sendable>(_ transform: (Value) -> New) -> Sensitive<New> {
+        Sensitive<New>(transform(value))
+    }
+
     public var description: String { "<redacted>" }
     public var debugDescription: String { description }
     public var customMirror: Mirror { Mirror(self, children: []) }

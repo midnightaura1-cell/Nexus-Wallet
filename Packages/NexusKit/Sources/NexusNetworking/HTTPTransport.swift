@@ -22,12 +22,20 @@ public struct URLSessionTransport: HTTPTransport {
         session.httpCookieStorage = nil
         session.httpShouldSetCookies = false
         session.requestCachePolicy = .reloadIgnoringLocalCacheData
-        self.session = URLSession(configuration: session)
+        self.session = URLSession(configuration: session, delegate: RedirectBlocker(), delegateQueue: nil)
+    }
+
+    private static func urlRequest(for request: HTTPRequest) -> URLRequest {
+        var result = URLRequest(url: request.url)
+        if let token = request.bearerToken {
+            result.setValue("Bearer \(token.reveal())", forHTTPHeaderField: "Authorization")
+        }
+        return result
     }
 
     public func send(_ request: HTTPRequest) async throws -> HTTPResponse {
         do {
-            let (data, response) = try await session.data(from: request.url)
+            let (data, response) = try await session.data(for: Self.urlRequest(for: request))
             guard let response = response as? HTTPURLResponse else {
                 throw NetworkError.invalidResponse
             }
@@ -39,5 +47,15 @@ public struct URLSessionTransport: HTTPTransport {
             default: throw NetworkError.unreachable
             }
         }
+    }
+}
+
+/// Never follows a redirect, which could carry an address or token to another server.
+private final class RedirectBlocker: NSObject, URLSessionTaskDelegate {
+    func urlSession(
+        _ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void
+    ) {
+        completionHandler(nil)
     }
 }

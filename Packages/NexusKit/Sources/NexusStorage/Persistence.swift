@@ -13,6 +13,7 @@ public struct Persistence: Sendable {
 
     public let watchlist: any WatchlistRepository
     public let preferences: any PreferencesRepository
+    public let cache: any HoldingCache
 
     public init(_ location: Location) throws(StorageError) {
         let container: ModelContainer
@@ -39,6 +40,7 @@ public struct Persistence: Sendable {
         }
         watchlist = SwiftDataWatchlistRepository(modelContainer: container)
         preferences = SwiftDataPreferencesRepository(modelContainer: container)
+        cache = SwiftDataHoldingCache(modelContainer: container)
     }
 }
 #endif

@@ -6,6 +6,12 @@ public enum NetworkError: Error, Equatable, Sendable {
     case timedOut
     /// The server asked us to slow down (HTTP 429).
     case rateLimited
+    /// The server refused our access token (HTTP 401 or 403), or there is none.
+    case unauthorized
+    /// The server does not know what was asked for (HTTP 404).
+    case notFound
+    /// The server's data belongs to another Bitcoin network.
+    case networkMismatch
     /// Any other status code outside 200–299.
     case unexpectedStatus(Int)
     /// The response is larger than the client accepts.
@@ -17,7 +23,8 @@ public enum NetworkError: Error, Equatable, Sendable {
         switch self {
         case .unreachable, .timedOut, .rateLimited: true
         case .unexpectedStatus(let code): (500...599).contains(code)
-        case .insecureURL, .responseTooLarge, .invalidResponse: false
+        case .insecureURL, .unauthorized, .notFound, .networkMismatch, .responseTooLarge, .invalidResponse:
+            false
         }
     }
 
@@ -28,6 +35,9 @@ public enum NetworkError: Error, Equatable, Sendable {
         case .unreachable: "network.unreachable"
         case .timedOut: "network.timed-out"
         case .rateLimited: "network.rate-limited"
+        case .unauthorized: "network.unauthorized"
+        case .notFound: "network.not-found"
+        case .networkMismatch: "network.mismatch"
         case .unexpectedStatus: "network.unexpected-status"
         case .responseTooLarge: "network.response-too-large"
         case .invalidResponse: "network.invalid-response"

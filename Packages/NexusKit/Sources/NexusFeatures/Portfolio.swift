@@ -11,15 +11,25 @@ public struct AddressHolding: Equatable, Identifiable, Sendable {
     /// The most recent transactions, newest first.
     public let transactions: [AddressTransaction]
 
+    /// When a provider confirmed this.
+    public let observedAt: Date
+    /// Whether this was read from the device instead of a provider.
+    public let isStored: Bool
+
     public var id: WatchedAddress.ID { watched.id }
 
     /// Whether `transactions` is everything that ever happened at this address.
     var hasFullHistory: Bool { transactions.count >= balance.transactionCount }
 
-    public init(watched: WatchedAddress, balance: AddressBalance, transactions: [AddressTransaction]) {
+    public init(
+        watched: WatchedAddress, balance: AddressBalance, transactions: [AddressTransaction],
+        observedAt: Date = .now, isStored: Bool = false
+    ) {
         self.watched = watched
         self.balance = balance
         self.transactions = transactions
+        self.observedAt = observedAt
+        self.isStored = isStored
     }
 }
 
@@ -30,6 +40,19 @@ public struct Portfolio: Equatable, Sendable {
     public let pending: Satoshis
     /// Newest first, pending transactions on top.
     public let activity: [ActivityItem]
+
+    /// How old the oldest part is. `nil` without addresses.
+    public var observedAt: Date? { holdings.map(\.observedAt).min() }
+    /// Whether any part was read from the device instead of a provider.
+    public var isStored: Bool { holdings.contains(where: \.isStored) }
+    /// Confirmed and unconfirmed together.
+    public var total: Satoshis? { confirmed.adding(pending) }
+
+    /// Data counts as live only if a provider confirmed it moments ago.
+    public func isLive(at now: Date = .now) -> Bool {
+        guard let observedAt, !isStored else { return false }
+        return now.timeIntervalSince(observedAt) < 180
+    }
 
     public init(holdings: [AddressHolding]) throws {
         self.holdings = holdings

@@ -19,12 +19,29 @@ public final class WalletSession {
         self.reader = reader
         portfolio = PortfolioModel(
             network: network, reader: reader, priceReader: dependencies.priceReader,
-            watchlist: dependencies.watchlist
+            watchlist: dependencies.watchlist, cache: dependencies.cache
         )
         status = NetworkStatusModel(reader: reader)
         watchlist = WatchlistModel(
             network: network, repository: dependencies.watchlist, logger: dependencies.logger
         )
+    }
+
+    /// Everything except market prices, whose history is a large download.
+    public func refreshChain() async {
+        async let balances: Void = portfolio.refreshBalances()
+        async let network: Void = status.refresh()
+        _ = await (balances, network)
+    }
+
+    /// Refreshes until cancelled: the chain every minute, prices every ten.
+    public func keepFresh(display: @MainActor () -> DisplayPreferences) async {
+        await refresh(display: display())
+        for minute in 1... {
+            guard (try? await Task.sleep(for: .seconds(60))) != nil else { return }
+            if minute.isMultiple(of: 10) { await portfolio.refreshMarket(display: display()) }
+            await refreshChain()
+        }
     }
 
     public func refresh(display: DisplayPreferences) async {
