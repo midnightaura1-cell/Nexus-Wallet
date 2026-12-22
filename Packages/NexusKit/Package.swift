@@ -25,7 +25,11 @@ let package = Package(
         .target(name: "NexusNetworking", dependencies: ["NexusCore", "NexusSecurity"]),
         .target(name: "NexusSecurity"),
         .target(name: "NexusBitcoin", dependencies: ["NexusCore", "NexusNetworking", "NexusSecurity"]),
-        .target(name: "Csecp256k1", exclude: ["COPYING", "README.md"]),
+        .target(
+            name: "Csecp256k1", exclude: ["COPYING", "README.md"],
+            // Xcode's default warnings differ from those the library is written for.
+            cSettings: [.unsafeFlags(["-Wno-shorten-64-to-32"])]
+        ),
         // The only module that handles private keys.
         .target(name: "NexusSigning", dependencies: ["Csecp256k1", "NexusCore", "NexusSecurity", "NexusBitcoin"]),
         .target(name: "NexusStorage", dependencies: ["NexusCore"]),

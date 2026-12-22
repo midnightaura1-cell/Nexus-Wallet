@@ -5,7 +5,9 @@ import SwiftData
 import Testing
 @testable import NexusStorage
 
-@Suite struct StorageTests {
+// One at a time: SwiftData mixes up two versions of a table that are open at once in
+// one process. The app only ever opens the current one.
+@Suite(.serialized) struct StorageTests {
     private let sample = WatchedAddress(label: "Savings", address: "tb1qexample", network: .testnet4)
 
     @Test func dataSurvivesReopening() async throws {

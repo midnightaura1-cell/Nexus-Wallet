@@ -1,5 +1,6 @@
 #if canImport(SwiftUI)
 import NexusBitcoin
+import NexusCore
 import NexusDesignSystem
 import NexusFeatures
 import SwiftUI
