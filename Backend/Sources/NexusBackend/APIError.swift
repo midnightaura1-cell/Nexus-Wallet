@@ -26,6 +26,8 @@ struct APIError: Error, Equatable {
             APIError(.badRequest, "wrong_network", "This address belongs to another Bitcoin network.")
         case ProviderError.unknownCursor:
             APIError(.badRequest, "invalid_cursor", "Start again from the first page.")
+        case NetworkError.rejected:
+            APIError(.badRequest, "transaction_rejected", "The network does not accept this transaction.")
         case NetworkError.notFound: APIError(.notFound, "not_found", "Unknown address or transaction.")
         // The request was checked before, so a provider that refuses it cannot handle its size.
         case ProviderError.tooManyOutputs, NetworkError.unexpectedStatus(400):

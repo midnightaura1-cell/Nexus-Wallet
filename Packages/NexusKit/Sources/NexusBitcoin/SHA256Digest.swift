@@ -2,9 +2,9 @@
 import CryptoKit
 #endif
 
-/// SHA-256, used in this module only to verify address checksums (public data).
-enum SHA256Digest {
-    static func hash(_ bytes: [UInt8]) -> [UInt8] {
+/// SHA-256, for checksums, transaction IDs and what gets signed.
+package enum SHA256Digest {
+    package static func hash(_ bytes: [UInt8]) -> [UInt8] {
         #if canImport(CryptoKit)
         Array(SHA256.hash(data: bytes))
         #else
@@ -12,7 +12,7 @@ enum SHA256Digest {
         #endif
     }
 
-    static func doubleHash(_ bytes: [UInt8]) -> [UInt8] {
+    package static func doubleHash(_ bytes: [UInt8]) -> [UInt8] {
         hash(hash(bytes))
     }
 }

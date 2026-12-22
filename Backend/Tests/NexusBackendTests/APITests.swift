@@ -11,12 +11,22 @@ import Testing
 
 private let testAddress = "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx"
 private let mainAddress = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"
+/// The signed transaction of BIP-143's first example.
+private let signedExample = "01000000000102fff7f7881a8099afa6940d42d1e7f6362bec38171ea3edf433541db4e4ad969f000000004948"
+    + "30450221008b9d1dc26ba6a9cb62127b02742fa9d754cd3bebf337f7a55d114c8e5cdd30be022040529b194ba3"
+    + "f9281a99f2b1c0a19c0489bc22ede944ccf4ecbab4cc618ef3ed01eeffffffef51e1b804cc89d182d279655c3a"
+    + "a89e815b1b309fe287d9b2b55d57b90ec68a0100000000ffffffff02202cb206000000001976a9148280b37df3"
+    + "78db99f66f85c95a783a76ac7a6d5988ac9093510d000000001976a9143bde42dbee7e4dbe6a21b2d50ce2f016"
+    + "7faa815988ac000247304402203609e17b84f6a7d30c80bfa610b5b4542f32a8a0d5447a12fb1366d7f01cc44a"
+    + "0220573a954c4518331561406f90300e8f3358f51928d43c212a8caed02de67eebee0121025476c2e83188368d"
+    + "a1ff3e292e7acafcdb3566bb0ad253f62fc70f07aeee635711000000"
 private let txid = String(repeating: "a", count: 64)
 
 /// Fails, or answers with a fixed status after a moment.
-private actor FixtureReader: BlockchainReader {
+private actor FixtureReader: BlockchainReader, TransactionBroadcaster {
     var error: (any Error)?
     private(set) var calls = 0
+    private(set) var sent: [TransactionID] = []
 
     init(error: (any Error)? = nil) { self.error = error }
 
@@ -25,6 +35,11 @@ private actor FixtureReader: BlockchainReader {
         try await Task.sleep(for: .milliseconds(20))
         if let error { throw error }
         return Observed(value, network: .testnet4, source: "fixture", subject: subject)
+    }
+
+    func broadcast(_ transaction: SignedTransaction) async throws {
+        if let error { throw error }
+        sent.append(transaction.id)
     }
 
     func chainStatus() async throws -> Observed<ChainStatus> {
@@ -99,9 +114,19 @@ struct TokenFile {
         let token: String
 
         func get(_ path: String, token: String? = nil) async throws -> Reply {
+            try await send(.get, path, token: token)
+        }
+
+        func post(_ path: String, _ text: String, token: String? = nil) async throws -> Reply {
+            try await send(.post, path, token: token, body: ByteBuffer(string: text))
+        }
+
+        private func send(
+            _ method: HTTPRequest.Method, _ path: String, token: String?, body: ByteBuffer? = nil
+        ) async throws -> Reply {
             let response = try await test.execute(
-                uri: path.hasPrefix("/") ? path : "/api/v1/bitcoin/\(path)", method: .get,
-                headers: token == "" ? [:] : [.authorization: "Bearer \(token ?? self.token)"], body: nil
+                uri: path.hasPrefix("/") ? path : "/api/v1/bitcoin/\(path)", method: method,
+                headers: token == "" ? [:] : [.authorization: "Bearer \(token ?? self.token)"], body: body
             )
             let json = try JSONSerialization.jsonObject(with: Data(buffer: response.body)) as? [String: Any]
             return Reply(
@@ -160,6 +185,36 @@ struct TokenFile {
             #expect(reply.code == code)
         }
         #expect(await reader.calls == 0)
+    }
+
+    @Test func passesOnSignedTransactions() async throws {
+        let reader = FixtureReader()
+        let log = LogStore()
+        try await withClient([.testnet4: reader, .mainnet: reader], log: log) { client in
+            let balance = "address/\(testAddress)/balance?network=testnet4"
+            _ = try await client.get(balance)
+            #expect(try await client.get(balance).json["cached"] as? Bool == true)
+
+            let reply = try await client.post("transactions?network=testnet4", signedExample)
+            #expect(reply.status == 200)
+            #expect(reply.data?["txid"] as? String
+                == "e8151a2af31c368a35053ddd4bdb285a8595c769a3ad83e0fa02314a602d4609")
+            // The payment changes balances, so remembered ones are dropped.
+            #expect(try await client.get(balance).json["cached"] as? Bool == false)
+
+            for text in ["", "zz", String(signedExample.dropLast(2)), signedExample + "00"] {
+                #expect(try await client.post("transactions?network=testnet4", text).code == "invalid_transaction")
+            }
+            #expect(try await client.post("transactions?network=mainnet", signedExample).code == "sending_disabled")
+            #expect(try await client.post("transactions?network=testnet4", signedExample, token: "x").status == 401)
+        }
+        #expect(await reader.sent.count == 1)
+        #expect(!log.text.contains(signedExample.prefix(40)))
+
+        try await withClient([.testnet4: FixtureReader(error: NetworkError.rejected)]) { client in
+            let reply = try await client.post("transactions", signedExample)
+            #expect(reply.status == 400 && reply.code == "transaction_rejected")
+        }
     }
 
     @Test func requiresAToken() async throws {

@@ -1,6 +1,6 @@
 # Roadmap
 
-Phases 1 to 3 are written. Later phases are proposals to discuss first.
+Phases 1 to 4 are written. Later phases are proposals to discuss first.
 
 ## Phase 1: Foundation
 
@@ -18,7 +18,7 @@ Phases 1 to 3 are written. Later phases are proposals to discuss first.
 - Security, network, privacy and application settings
 - Tabs and sheets on iPhone, sidebar and columns on Mac
 
-## Phase 3: Real Bitcoin data (this version)
+## Phase 3: Real Bitcoin data
 
 - Backend with a read-only API, on Bitcoin Core for test networks or an Esplora server
 - Address index: balances, unspent outputs, spending, history, mempool, reorganisations
@@ -31,10 +31,17 @@ Phases 1 to 3 are written. Later phases are proposals to discuss first.
 - Checking balances against block headers, so the server need not be trusted
 - QR scanning, app icon, localisation, privacy manifest
 
-## Phase 4: Keys on test networks (proposed)
+## Phase 4: Wallet on test networks (this version)
 
-- Seed creation, backup and recovery, using an audited library
-- Receive addresses, and signing on Testnet4 and Signet only
+- Key made on the device, with a 12-word recovery phrase and one native SegWit address
+- Coin selection, exact fees, review, signing and sending on Testnet4 and Signet
+- Backend passes on signed transactions
+
+## Next for the wallet (proposed)
+
+- A new address for every payment, for privacy
+- Raising the fee of a payment that is stuck
+- Checking the amounts of coins against their transactions before signing
 
 ## Phase 5: Mainnet (proposed, needs explicit approval)
 

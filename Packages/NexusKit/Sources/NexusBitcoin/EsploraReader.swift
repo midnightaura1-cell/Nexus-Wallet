@@ -7,7 +7,7 @@ import NexusNetworking
 ///
 /// The server learns which addresses are looked up and from which IP address.
 /// See docs/SECURITY.md.
-public struct EsploraReader: BlockchainReader {
+public struct EsploraReader: BlockchainReader, TransactionBroadcaster {
     private let network: BitcoinNetwork
     private let apiURL: URL
     private let source: String
@@ -93,12 +93,26 @@ public struct EsploraReader: BlockchainReader {
         return try await observed(transaction, subject: id.text)
     }
 
+    public func broadcast(_ transaction: SignedTransaction) async throws {
+        guard network != .mainnet else { throw NetworkError.rejected }
+        try await verifyNetwork()
+        let request = try HTTPRequest(url: apiURL.appending(path: "tx"), body: transaction.hex)
+        let answer = String(decoding: try await client.data(for: request), as: UTF8.self)
+        guard TransactionID(answer.trimmingCharacters(in: .whitespacesAndNewlines)) == transaction.id else {
+            throw NetworkError.invalidResponse
+        }
+    }
+
     /// Returns a value only once the server has proven to serve the right network.
     private func observed<Value>(_ value: Value, subject: String? = nil) async throws -> Observed<Value> {
+        try await verifyNetwork()
+        return Observed(value, network: network, source: source, subject: subject)
+    }
+
+    private func verifyNetwork() async throws {
         try await identity.verify {
             try await text("block-height/0") == network.genesisHash
         }
-        return Observed(value, network: network, source: source, subject: subject)
     }
 
     private func tipHeight() async throws -> Int {

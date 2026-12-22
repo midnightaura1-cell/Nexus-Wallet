@@ -12,11 +12,14 @@ contain only their entry point and assets. Everything else is a module in the pa
        NexusFeatures   screen state and app logic, no SwiftUI
         │        │         │
         ▼        ▼         ▼
- NexusBitcoin NexusStorage NexusSecurity
+ NexusSigning NexusStorage NexusSecurity
+        │  keys, payments
+        ▼
+ NexusBitcoin
         │     SwiftData    Keychain,
         ▼     database     authentication
  NexusNetworking ──► NexusSecurity
-   HTTPS GET only
+   HTTPS only
 
  NexusCore (configuration, logging, amounts, networks) is used by every
  module except NexusSecurity, which depends on nothing.
@@ -56,7 +59,17 @@ with plain value types; the `@Model` classes never leave `NexusStorage`. Each re
 `@ModelActor`. The schema is versioned from the start. If the database cannot be opened, the
 app says so instead of deleting or recreating it.
 
-**No third-party code.** A wallet's dependencies are part of its attack surface.
+**Almost no third-party code.** A wallet's dependencies are part of its attack surface. The apps
+contain one: Bitcoin Core's libsecp256k1, unchanged, in `Sources/Csecp256k1`.
+
+**Keys in one module.** Only `NexusSigning` turns a recovery phrase into a key and signs. It has no
+network code, and refuses Mainnet. `WalletModel` guards the phrase, `PaymentModel` sends.
+
+**The key stays on the device.** The backend never sees it. It gets a finished transaction, which
+nobody can change, through `TransactionBroadcaster`, a protocol separate from reading.
+
+**No payment twice.** A payment that may have been sent is only ever repeated as the same signed
+transaction, and its coins are not offered again.
 
 **Integer amounts.** `Satoshis` wraps `Int64`, with checked arithmetic for server data.
 
@@ -82,6 +95,7 @@ The app does not turn to the public service, which would then learn the addresse
 
 **Unavailable is a state.** `Asset.isConnected` decides whether an asset may show a balance.
 `TransactionReview` carries the reason it cannot be carried out, and nothing accepts one.
+Real payments use `PaymentModel`.
 
 **Dark only.** The palette is midnight, graphite, silver and electric blue in every system
 appearance. A unit test checks that text contrast meets WCAG AA.

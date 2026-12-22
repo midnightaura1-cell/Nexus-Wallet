@@ -7,7 +7,7 @@ import ServiceLifecycle
 
 /// Reads the blockchain from your own Bitcoin Core node, through an index that
 /// it keeps up to date with the node.
-public actor CoreReader: BlockchainReader, Service {
+public actor CoreReader: BlockchainReader, TransactionBroadcaster, Service {
     /// Data is no longer served when the last update is older than this.
     static let maximumAge: TimeInterval = 120
     private static let source = "bitcoin-core"
@@ -201,6 +201,16 @@ public actor CoreReader: BlockchainReader, Service {
         let date = try freshness()
         guard let transaction = try index.transaction(id) else { throw NetworkError.notFound }
         return Observed(transaction, network: network, source: Self.source, observedAt: date, subject: id.text)
+    }
+
+    public func broadcast(_ transaction: SignedTransaction) async throws {
+        _ = try chainStatus() // Only to a node known to run the right network.
+        do {
+            let id: TransactionID = try await rpc.call(.sendrawtransaction, [.string(transaction.hex)])
+            guard id == transaction.id else { throw ProviderError.invalidResponse }
+        } catch ProviderError.rpc(code: -27...(-22)) {
+            throw NetworkError.rejected // Invalid, already spent, fee too low or already confirmed.
+        }
     }
 
     private func observed<Value>(_ address: BitcoinAddress, _ read: () throws -> Value) throws -> Observed<Value> {

@@ -10,6 +10,8 @@ public enum NetworkError: Error, Equatable, Sendable {
     case unauthorized
     /// The server does not know what was asked for (HTTP 404).
     case notFound
+    /// The network does not accept the transaction that was posted (HTTP 400).
+    case rejected
     /// The server's data belongs to another Bitcoin network.
     case networkMismatch
     /// Any other status code outside 200–299.
@@ -23,7 +25,7 @@ public enum NetworkError: Error, Equatable, Sendable {
         switch self {
         case .unreachable, .timedOut, .rateLimited: true
         case .unexpectedStatus(let code): (500...599).contains(code)
-        case .insecureURL, .unauthorized, .notFound, .networkMismatch, .responseTooLarge, .invalidResponse:
+        case .insecureURL, .unauthorized, .notFound, .rejected, .networkMismatch, .responseTooLarge, .invalidResponse:
             false
         }
     }
@@ -37,6 +39,7 @@ public enum NetworkError: Error, Equatable, Sendable {
         case .rateLimited: "network.rate-limited"
         case .unauthorized: "network.unauthorized"
         case .notFound: "network.not-found"
+        case .rejected: "network.rejected"
         case .networkMismatch: "network.mismatch"
         case .unexpectedStatus: "network.unexpected-status"
         case .responseTooLarge: "network.response-too-large"

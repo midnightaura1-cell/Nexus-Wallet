@@ -91,6 +91,15 @@ private struct SettingsForm<Content: View>: View {
 private struct SecuritySettings: View {
     @Environment(AppModel.self) private var app
 
+    private var keyState: String {
+        switch app.wallet.state {
+        case .loading: "Checking…"
+        case .none: "None"
+        case .ready: app.wallet.isTemporary ? "Until you quit" : "In the Keychain"
+        case .failed: "Unknown"
+        }
+    }
+
     var body: some View {
         SettingsForm(title: "Security") {
             Section {
@@ -117,9 +126,14 @@ private struct SecuritySettings: View {
                 Text("Opens with Face ID, Touch ID or your passcode. Changing these settings needs the same check.")
                     .foregroundStyle(Color.nexusTextSecondary)
             }
-            Section("Keys") {
-                DetailRow("Private keys on this device", "None")
-                DetailRow("Can sign or send", "No")
+            Section {
+                DetailRow("Wallet key on this device", keyState)
+                DetailRow("Can sign and send", "Test networks only")
+            } header: {
+                Text("Keys")
+            } footer: {
+                Text("The key is made on this device and never sent to a server.")
+                    .foregroundStyle(Color.nexusTextSecondary)
             }
         }
     }

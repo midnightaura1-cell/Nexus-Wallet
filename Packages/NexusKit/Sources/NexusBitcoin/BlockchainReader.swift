@@ -1,8 +1,8 @@
 /// Read-only access to one Bitcoin network. The one interface for blockchain
 /// data: the apps read through it, and so does the backend.
 ///
-/// Keep it read-only. Signing and broadcasting are out of scope and must be
-/// separate types when they are added, never extra methods here.
+/// Keep it read-only. Sending has a protocol of its own, `TransactionBroadcaster`,
+/// and signing a module of its own, NexusSigning.
 public protocol BlockchainReader: Sendable {
     /// Newest block, synchronisation state and mempool size.
     func chainStatus() async throws -> Observed<ChainStatus>

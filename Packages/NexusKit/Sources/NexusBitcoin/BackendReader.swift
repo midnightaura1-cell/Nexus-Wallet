@@ -15,11 +15,11 @@ public struct BackendConnection: Sendable {
     }
 }
 
-/// Reads the blockchain through a NexusWallet backend (see Backend/README.md).
+/// Reads the blockchain, and sends signed transactions, through a NexusWallet backend (see Backend/README.md).
 ///
 /// Every response must name the network and address that were asked for, and
 /// pass the checks in ResponseValidation.swift.
-public struct BackendReader: BlockchainReader {
+public struct BackendReader: BlockchainReader, TransactionBroadcaster {
     private let network: BitcoinNetwork
     private let connection: BackendConnection
     private let client: HTTPClient
@@ -64,18 +64,34 @@ public struct BackendReader: BlockchainReader {
         }
     }
 
+    public func broadcast(_ transaction: SignedTransaction) async throws {
+        guard network != .mainnet else { throw NetworkError.rejected }
+        let receipt: Observed<BroadcastReceipt> = try await send(
+            "transactions", subject: transaction.id.text, body: transaction.hex
+        )
+        guard receipt.value.txid == transaction.id else { throw NetworkError.invalidResponse }
+    }
+
     private func get<Value: Codable>(
         _ path: String, subject: String? = nil, query: [URLQueryItem] = [], validate: (Value) throws -> Void
+    ) async throws -> Observed<Value> {
+        let response: Observed<Value> = try await send(path, subject: subject, query: query)
+        try validate(response.value)
+        return response
+    }
+
+    private func send<Value: Codable>(
+        _ path: String, subject: String?, query: [URLQueryItem] = [], body: String? = nil
     ) async throws -> Observed<Value> {
         guard let token = connection.accessToken else { throw NetworkError.unauthorized }
         let url = connection.url.appending(path: "api/v1/bitcoin/\(path)")
             .appending(queryItems: [URLQueryItem(name: "network", value: network.rawValue)] + query)
         let response = try await client.json(
-            Observed<Value>.self, for: HTTPRequest(url: url, bearerToken: token), decoder: BackendCoding.decoder()
+            Observed<Value>.self, for: HTTPRequest(url: url, bearerToken: token, body: body),
+            decoder: BackendCoding.decoder()
         )
         guard response.network == network else { throw NetworkError.networkMismatch }
         guard response.subject == subject else { throw NetworkError.invalidResponse }
-        try validate(response.value)
         return response
     }
 

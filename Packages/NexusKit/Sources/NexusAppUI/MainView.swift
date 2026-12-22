@@ -95,7 +95,8 @@ struct MainView: View {
     init(app: AppModel) {
         self.app = app
         _session = State(initialValue: WalletSession(
-            network: app.preferences.network, reader: app.reader, dependencies: app.dependencies
+            network: app.preferences.network, reader: app.reader, wallet: app.wallet,
+            dependencies: app.dependencies
         ))
     }
 
@@ -112,7 +113,8 @@ struct MainView: View {
             }
             .onChange(of: app.readerVersion) {
                 session = WalletSession(
-                    network: app.preferences.network, reader: app.reader, dependencies: app.dependencies
+                    network: app.preferences.network, reader: app.reader, wallet: app.wallet,
+                    dependencies: app.dependencies
                 )
             }
             .onChange(of: app.preferences.display) { old, new in

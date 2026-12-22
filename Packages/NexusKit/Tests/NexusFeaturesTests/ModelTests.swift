@@ -7,7 +7,7 @@ import NexusStorage
 import Testing
 @testable import NexusFeatures
 
-private struct StubAuthenticator: UserAuthenticator {
+struct StubAuthenticator: UserAuthenticator {
     let error: AuthenticationError?
     func authenticate(reason: String) async throws(AuthenticationError) {
         if let error { throw error }
@@ -43,7 +43,7 @@ private actor FakePreferences: PreferencesRepository {
     func save(_ preferences: Preferences) { saved = preferences }
 }
 
-private actor FakeWatchlist: WatchlistRepository {
+actor FakeWatchlist: WatchlistRepository {
     private var saved: [WatchedAddress] = []
 
     func addresses(on network: BitcoinNetwork) -> [WatchedAddress] { saved.filter { $0.network == network } }
@@ -74,7 +74,7 @@ private struct TokenReader: BlockchainReader {
 }
 
 /// Like the Keychain in a build without a signing team.
-private struct UnsignedStore: SecureStore {
+struct UnsignedStore: SecureStore {
     func secret(for key: SecureStoreKey) async throws -> Sensitive<Data>? { throw SecureStoreError.missingEntitlement }
     func save(_ secret: Sensitive<Data>, for key: SecureStoreKey) async throws {
         throw SecureStoreError.missingEntitlement
@@ -83,7 +83,7 @@ private struct UnsignedStore: SecureStore {
 }
 
 @MainActor
-private func makeApp(
+func makeApp(
     preferences: Preferences = Preferences(),
     loadError: StorageError? = nil,
     authenticationError: AuthenticationError? = nil,

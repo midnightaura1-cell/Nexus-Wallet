@@ -251,6 +251,21 @@ private func client(_ bodies: [String: String]) -> HTTPClient {
 /// `NEXUS_LIVE_TESTS=1 swift test --filter LiveReaderTests`
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["NEXUS_LIVE_TESTS"] == "1"))
 struct LiveReaderTests {
+    /// An example from BIP-143. Its coins do not exist, so the real network must refuse it.
+    @Test(arguments: [BitcoinNetwork.testnet4, .signet])
+    func realNetworkRefusesInvalidPayment(network: BitcoinNetwork) async throws {
+        let transaction = try #require(SignedTransaction(hex: "01000000000101db6b1b20aa0fd7b23880be2ecbd4a98130974cf4748fb66092ac4d3ceb1a5477010000001716"
+            + "001479091972186c449eb1ded22b78e40d009bdf0089feffffff02b8b4eb0b000000001976a914a457b684d7f0"
+            + "d539a46a45bbc043f35b59d0d96388ac0008af2f000000001976a914fd270b1ee6abcaea97fea7ad0402e8bd8a"
+            + "d6d77c88ac02473044022047ac8e878352d3ebbde1c94ce3a10d057c24175747116f8288e5d794d12d482f0220"
+            + "217f36a485cae903c713331d877c1f64677e3622ad4010726870540656fe9dcb012103ad1d8e89212f0b92c74d"
+            + "23bb710c00662ad1470198ac48c43f7d6f93a2a2687392040000"))
+        let reader = EsploraReader(
+            network: network, mempoolSpace: try #require(URL(string: "https://mempool.space")), client: HTTPClient()
+        )
+        await #expect(throws: NetworkError.rejected) { try await reader.broadcast(transaction) }
+    }
+
     @Test(arguments: BitcoinNetwork.selectable)
     func readsRealData(network: BitcoinNetwork) async throws {
         let reader = EsploraReader(

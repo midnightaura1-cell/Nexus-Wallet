@@ -1,7 +1,7 @@
 # NexusWallet backend
 
-A small server between the apps and the Bitcoin blockchain. It only reads: it has
-no keys, and no endpoint that signs or broadcasts.
+A small server between the apps and the Bitcoin blockchain. It has no keys: it reads,
+and passes on transactions that an app has already signed, on test networks only.
 
 ```
 iPhone, Mac ──HTTPS──► reverse proxy ──► nexus-backend ──► Bitcoin Core (test networks)
@@ -65,11 +65,11 @@ put a reverse proxy with a certificate (Caddy, nginx) in front, and let it forwa
 ### Bitcoin Core
 
 Tested with version 32.1. Pruning must be off for the first synchronisation. Give the
-backend its own user (create the line with Bitcoin Core's `rpcauth.py`) that can only read:
+backend its own user (create the line with Bitcoin Core's `rpcauth.py`) limited to what it needs:
 
 ```
 rpcauth=nexus:<salt>$<hash>
-rpcwhitelist=nexus:getblockchaininfo,getblockhash,getblock,getrawmempool,getrawtransaction,getmempoolinfo,estimatesmartfee
+rpcwhitelist=nexus:getblockchaininfo,getblockhash,getblock,getrawmempool,getrawtransaction,getmempoolinfo,estimatesmartfee,sendrawtransaction
 ```
 
 ## API
@@ -87,6 +87,9 @@ server offers a single network.
 | `/address/{address}/transactions` | One page; pass `next` as `after` for the following one |
 | `/transaction/{txid}` | Inputs, outputs and which transaction spent them, fee, status |
 | `/fees` | Satoshis per virtual byte for the next block, half an hour and an hour |
+
+`POST /transactions` takes a signed transaction as hexadecimal text, up to 400,000 bytes,
+and returns its `txid`. Mainnet is refused with `403 sending_disabled`.
 
 `/health` needs no token and says whether each network works.
 
@@ -107,8 +110,9 @@ Errors look like `{"error": {"code": "syncing", "message": "…"}}`:
 
 | Status | Codes |
 | --- | --- |
-| 400 | `invalid_address`, `wrong_network`, `invalid_txid`, `invalid_cursor`, `network_required`, `unknown_network` |
+| 400 | `invalid_address`, `wrong_network`, `invalid_txid`, `invalid_cursor`, `network_required`, `unknown_network`, `invalid_transaction`, `transaction_rejected` |
 | 401 | `unauthorized` |
+| 403 | `sending_disabled` |
 | 404 | `not_found`, `unknown_endpoint` |
 | 422 | `address_too_large`: too many outputs for the provider |
 | 429 | `rate_limited`, with `Retry-After` |

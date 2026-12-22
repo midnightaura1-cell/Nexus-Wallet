@@ -57,6 +57,7 @@ public struct HTTPClient: Sendable {
         let response = try await transport.send(request)
         switch response.statusCode {
         case 200...299: break
+        case 400 where request.body != nil: throw NetworkError.rejected
         case 401, 403: throw NetworkError.unauthorized
         case 404: throw NetworkError.notFound
         case 429: throw NetworkError.rateLimited

@@ -1,11 +1,11 @@
-/// Decodes native SegWit addresses: Bech32 (BIP-173) and Bech32m (BIP-350).
+/// Decodes and encodes native SegWit addresses: Bech32 (BIP-173) and Bech32m (BIP-350).
 struct SegwitAddress: Equatable {
     let prefix: String
     let version: UInt8
     let program: [UInt8]
 
+    private static let alphabet = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
     private static let digits: [Character: UInt8] = {
-        let alphabet = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
         return Dictionary(uniqueKeysWithValues: alphabet.enumerated().map { ($1, UInt8($0)) })
     }()
 
@@ -33,6 +33,25 @@ struct SegwitAddress: Equatable {
         self.prefix = prefix
         self.version = version
         self.program = program
+    }
+
+    /// The address of a version 0 program.
+    static func encode(prefix: String, program: [UInt8]) -> String {
+        var values: [UInt8] = [0]
+        var (buffer, bitCount) = (UInt32(0), UInt32(0))
+        for byte in program {
+            buffer = (buffer << 8 | UInt32(byte)) & 0xfff
+            bitCount += 8
+            while bitCount >= 5 {
+                bitCount -= 5
+                values.append(UInt8(buffer >> bitCount & 31))
+            }
+        }
+        if bitCount > 0 { values.append(UInt8(buffer << (5 - bitCount) & 31)) }
+        let checksum = checksum(prefix: prefix, values: values + [UInt8](repeating: 0, count: 6)) ^ 1
+        values += (0..<6).map { UInt8(checksum >> (5 * (5 - UInt32($0))) & 31) }
+        let characters = Array(alphabet)
+        return prefix + "1" + String(values.map { characters[Int($0)] })
     }
 
     private static func checksum(prefix: String, values: [UInt8]) -> UInt32 {

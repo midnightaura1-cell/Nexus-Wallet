@@ -59,6 +59,7 @@ struct AssetDetailView: View {
     let asset: Asset
     @Environment(WalletSession.self) private var session
     @State private var isAddingAddress = false
+    @State private var walletSheet: WalletSheet?
 
     var body: some View {
         List {
@@ -82,6 +83,7 @@ struct AssetDetailView: View {
             }
             .listRowBackground(Color.nexusSurface)
 
+            if asset == .bitcoin { OwnWalletSection(sheet: $walletSheet) }
             if asset == .bitcoin { WatchedAddressesSection(isAdding: $isAddingAddress) }
 
             Section("Token information") {
@@ -99,6 +101,7 @@ struct AssetDetailView: View {
         .nexusListStyle()
         // On the list, because a sheet on a section is attached to each of its rows.
         .sheet(isPresented: $isAddingAddress) { AddAddressView() }
+        .sheet(item: $walletSheet) { $0.screen }
         #if os(iOS)
         .navigationTitle(asset.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -131,11 +134,12 @@ private struct WatchedAddressesSection: View {
                                 .truncationMode(.middle)
                         }
                     }
+                    // The wallet's own address stays as long as the wallet does.
                     .contextMenu {
-                        Button("Remove", role: .destructive) { remove(watched) }
+                        if !isOwn(watched) { Button("Remove", role: .destructive) { remove(watched) } }
                     }
                     .swipeActions {
-                        Button("Remove", role: .destructive) { remove(watched) }
+                        if !isOwn(watched) { Button("Remove", role: .destructive) { remove(watched) } }
                     }
                 }
             }
@@ -149,6 +153,10 @@ private struct WatchedAddressesSection: View {
             Text("Watched addresses")
         }
         .listRowBackground(Color.nexusSurface)
+    }
+
+    private func isOwn(_ watched: WatchedAddress) -> Bool {
+        watched.address == session.wallet.address(on: session.network)?.text
     }
 
     private func remove(_ watched: WatchedAddress) {

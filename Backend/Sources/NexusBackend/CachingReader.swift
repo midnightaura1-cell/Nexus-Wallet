@@ -4,7 +4,7 @@ import NexusCore
 
 /// Answers repeated questions from memory for a few seconds, and lets
 /// simultaneous ones share a single request to the provider.
-actor CachingReader: BlockchainReader {
+actor CachingReader: BlockchainReader, TransactionBroadcaster {
     struct Lifetimes: Sendable {
         var status: TimeInterval = 5
         var address: TimeInterval = 10
@@ -55,6 +55,13 @@ actor CachingReader: BlockchainReader {
 
     func transaction(_ id: TransactionID) async throws -> Observed<BitcoinTransaction> {
         try await value("transaction/\(id)", lifetimes.address) { try await $0.transaction(id) }
+    }
+
+    func broadcast(_ transaction: SignedTransaction) async throws {
+        guard let broadcaster = provider as? any TransactionBroadcaster else { throw ProviderError.unavailable }
+        try await broadcaster.broadcast(transaction)
+        // Balances and unspent outputs just changed.
+        entries = entries.filter { ["status", "fees"].contains($0.key) }
     }
 
     private func value<Value: Sendable>(

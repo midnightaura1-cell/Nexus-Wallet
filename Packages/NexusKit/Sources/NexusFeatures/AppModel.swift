@@ -28,6 +28,7 @@ public final class AppModel {
     public private(set) var isTokenTemporary = false
 
     public let dependencies: AppDependencies
+    public let wallet: WalletModel
     private var isAuthenticating = false
     private var leftAt: Date?
     private var connection: BackendConnection?
@@ -36,6 +37,10 @@ public final class AppModel {
     public init(dependencies: AppDependencies) {
         self.dependencies = dependencies
         reader = dependencies.makeReader(.default, nil)
+        wallet = WalletModel(
+            secureStore: dependencies.secureStore, watchlist: dependencies.watchlist,
+            authenticator: dependencies.authenticator, logger: dependencies.logger
+        )
     }
 
     /// Loads preferences and decides whether to start locked. Safe to call again.

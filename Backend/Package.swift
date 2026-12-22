@@ -33,7 +33,10 @@ let package = Package(
         .executableTarget(name: "nexus-backend", dependencies: ["NexusBackend"]),
         .testTarget(
             name: "NexusBackendTests",
-            dependencies: ["NexusBackend", .product(name: "HummingbirdTesting", package: "hummingbird")]
+            dependencies: [
+                "NexusBackend", .product(name: "NexusSigning", package: "NexusKit"),
+                .product(name: "HummingbirdTesting", package: "hummingbird"),
+            ]
         ),
     ],
     swiftLanguageModes: [.v6]

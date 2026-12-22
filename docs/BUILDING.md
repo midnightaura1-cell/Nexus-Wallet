@@ -57,6 +57,15 @@ NEXUS_LIVE_TESTS=1 swift test --package-path Packages/NexusKit --filter LiveRead
 
 The backend has its own instructions and tests in [Backend/README.md](../Backend/README.md).
 
+## Try a payment
+
+1. In Wallet › Bitcoin choose **Create Wallet** and write down the 12 words.
+2. Get free coins for the address from a Testnet4 or Signet faucet and wait for a block.
+3. Use **Send**. Payments need a device passcode, or a password on the Mac.
+
+A Mac build without a signing team forgets the wallet when it quits; restore it with
+the 12 words.
+
 ## Run on your own iPhone
 
 1. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig`.

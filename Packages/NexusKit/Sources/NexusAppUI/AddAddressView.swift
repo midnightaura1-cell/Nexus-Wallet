@@ -20,7 +20,7 @@ struct AddAddressView: View {
                 )
                 InputField("Label", prompt: "Optional", text: $label, identifier: "label-field")
                 NoticeBanner(
-                    "Only enter public addresses. Never enter a recovery phrase or private key.", kind: .information
+                    "Only enter public addresses. Never enter a recovery phrase or private key here.", kind: .information
                 )
                 Button("Save") { save() }
                     .buttonStyle(.nexusPrimary)

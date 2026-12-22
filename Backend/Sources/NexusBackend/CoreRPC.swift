@@ -5,13 +5,14 @@ import NexusSecurity
 import FoundationNetworking
 #endif
 
-/// Calls Bitcoin Core. Only the read-only methods in `Method` can be called.
+/// Calls Bitcoin Core. Only the methods in `Method` can be called: all read,
+/// except for `sendrawtransaction`, which passes on a transaction signed elsewhere.
 ///
 /// https://developer.bitcoin.org/reference/rpc/
 struct CoreRPC: Sendable {
     enum Method: String, CaseIterable {
         case getblockchaininfo, getblockhash, getblock, getrawmempool, getrawtransaction, getmempoolinfo
-        case estimatesmartfee
+        case estimatesmartfee, sendrawtransaction
     }
 
     enum Parameter: Encodable {

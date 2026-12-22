@@ -91,6 +91,7 @@
 | File | Purpose |
 | --- | --- |
 | `BlockchainReader.swift` | The read-only interface |
+| `SignedTransaction.swift` | A finished transaction, and the interface for sending it |
 | `PriceReader.swift` | Current and past bitcoin prices |
 | `BlockchainModels.swift` | Balance, output, transaction, fee and chain status types |
 | `Observed.swift` | A value with its network, source and time; the JSON frame of the backend |
@@ -102,6 +103,20 @@
 | `SegwitAddress.swift` | Checks `bc1…` and `tb1…` addresses (BIP-173, BIP-350) |
 | `Base58Check.swift` | Checks older `1…`, `3…`, `m…`, `n…` and `2…` addresses |
 | `SHA256Digest.swift` | Checksum hash: CryptoKit, plus a fallback for Linux test runs |
+
+### `Sources/NexusSigning`: keys and payments
+
+| File | Purpose |
+| --- | --- |
+| `RecoveryPhrase.swift` | Creates and checks recovery phrases (BIP-39) |
+| `WordList.swift` | The 2048 words of BIP-39 |
+| `WalletKey.swift` | Derives the wallet's key and address (BIP-32, BIP-84) |
+| `Payment.swift` | Chooses coins and works out fee and change |
+| `PaymentSigner.swift` | Builds and signs the transaction (BIP-143) |
+| `Secp256k1.swift` | Swift access to libsecp256k1 |
+| `Hashing.swift` | HMAC-SHA512, PBKDF2 and RIPEMD-160 |
+
+`Sources/Csecp256k1` is Bitcoin Core's elliptic curve library, unchanged; see its `README.md`.
 
 ### `Sources/NexusStorage`: data that is not secret
 
@@ -123,6 +138,8 @@
 | `AppError.swift` | Gathers all errors; user messages and log codes |
 | `AppModel.swift` | Selected network, backend connection and App Lock |
 | `WalletSession.swift` | The shared models of one network, and automatic refresh |
+| `WalletModel.swift` | The wallet on this device: create, restore, show, remove, sign |
+| `PaymentModel.swift` | Signs and sends one payment |
 | `NetworkStatusModel.swift` | Chain status and fees |
 | `RemoteValue.swift` | A value one screen loads for itself |
 | `PortfolioModel.swift` | Loads balances, activity and market value |
@@ -148,6 +165,8 @@
 | `AddAddressView.swift` | Add-address form |
 | `AddressDetailView.swift` | One watched address |
 | `UnspentOutputsView.swift` | Unspent outputs of an address |
+| `OwnWalletViews.swift` | Creating, restoring and showing the wallet |
+| `PaymentView.swift` | Final review, sending and result |
 | `FreshnessLabel.swift` | Whether balances are live or saved, and their time |
 | `BackendSettings.swift` | Server in use, and the form to connect a backend |
 | `ActivityView.swift` | Transaction list and details |
@@ -171,7 +190,9 @@
 | `NexusSecurityTests/SecurityTests.swift` | In-memory store and redaction |
 | `NexusBitcoinTests/BitcoinAddressTests.swift` | Valid and invalid addresses, SHA-256 |
 | `NexusBitcoinTests/EsploraReaderTests.swift` | Parsing and checks of both readers, balance and confirmation rules, optional live tests |
+| `NexusSigningTests/SigningTests.swift` | Published test vectors, coin selection, refusal of Mainnet |
 | `NexusFeaturesTests/FakeCache.swift` | In-memory cache for tests |
+| `NexusFeaturesTests/WalletTests.swift` | Wallet and payment logic, including unclear failures |
 | `NexusStorageTests/StorageTests.swift` | SwiftData saving, cache, reopening, upgrading from Phase 1, duplicates, unusable database (Apple platforms only) |
 | `NexusFeaturesTests/PortfolioTests.swift` | Totals, activity, chart, prices, failed refreshes |
 | `NexusFeaturesTests/TransactionFormTests.swift` | Amount input, Send, Swap, Buy and Sell checks |
@@ -206,7 +227,7 @@
 | `AccessTokens.swift` | Creates and verifies tokens |
 | `RateLimiter.swift` | Requests per minute |
 | `CachingReader.swift` | Short cache; joins identical requests |
-| `CoreRPC.swift` | Read-only calls to Bitcoin Core |
+| `CoreRPC.swift` | Calls to Bitcoin Core |
 | `CoreModels.swift` | Bitcoin Core's JSON format |
 | `CoreReader.swift` | Follows a node and answers from the index |
 | `ChainIndex.swift` | Addresses, outputs and spending, in SQLite |

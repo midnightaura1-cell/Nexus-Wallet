@@ -3,9 +3,10 @@ import Logging
 import NexusBitcoin
 import NexusCore
 
-/// The HTTP interface, described in README.md. Every route only reads.
+/// The HTTP interface, described in README.md. It has no keys: transactions
+/// arrive signed, and are only passed on.
 struct API: Sendable {
-    let readers: [BitcoinNetwork: any BlockchainReader]
+    let readers: [BitcoinNetwork: CachingReader]
 
     func router(tokens: AccessTokens, limiter: RateLimiter, logger: Logger) -> Router<APIContext> {
         let router = Router(context: APIContext.self)
@@ -39,10 +40,25 @@ struct API: Sendable {
             let reader = try reader(for: request).reader
             return Response(json: try await reader.transaction(transactionID(context.parameters.get("txid") ?? "")))
         }
+        bitcoin.post("transactions") { request, _ in
+            let (network, reader) = try reader(for: request)
+            guard network != .mainnet else {
+                throw APIError(.forbidden, "sending_disabled", "This version sends on test networks only.")
+            }
+            let body = try await request.body.collect(upTo: SignedTransaction.maximumBytes * 2)
+            guard let transaction = SignedTransaction(hex: String(buffer: body)) else {
+                throw APIError(.badRequest, "invalid_transaction", "This is not a signed transaction.")
+            }
+            try await reader.broadcast(transaction)
+            return Response(json: Observed(
+                BroadcastReceipt(txid: transaction.id), network: network, source: "broadcast",
+                subject: transaction.id.text
+            ))
+        }
         return router
     }
 
-    private func reader(for request: Request) throws -> (network: BitcoinNetwork, reader: any BlockchainReader) {
+    private func reader(for request: Request) throws -> (network: BitcoinNetwork, reader: CachingReader) {
         guard let name = request.uri.queryParameters["network"] else {
             // Guessing could show one network's data as another's.
             guard readers.count == 1, let only = readers.first else {
@@ -58,7 +74,7 @@ struct API: Sendable {
 
     private func address(
         _ request: Request, _ context: APIContext
-    ) throws -> (any BlockchainReader, BitcoinAddress) {
+    ) throws -> (CachingReader, BitcoinAddress) {
         let (network, reader) = try reader(for: request)
         return (reader, try BitcoinAddress(context.parameters.get("address") ?? "", network: network))
     }

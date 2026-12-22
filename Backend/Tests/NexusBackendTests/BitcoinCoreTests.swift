@@ -1,8 +1,11 @@
 import Foundation
+import HummingbirdTesting
 import Logging
 import NexusBitcoin
 import NexusCore
 import NexusNetworking
+import NexusSecurity
+import NexusSigning
 import Testing
 @testable import NexusBackend
 
@@ -170,6 +173,79 @@ struct BitcoinCoreTests {
         #expect(try history.map { try AddressTransaction($0, for: address).netAmount.value }
             == [-200_000_000, 200_000_000])
         try await matchesNode(reader, node)
+    }
+
+    /// The whole path of a payment: new key, its address, coins, signature, server, node, block.
+    @Test func sendsFromANewWallet() async throws {
+        let node = try Node(port: 28506)
+        let core = try node.reader()
+        try node.cli("generatetoaddress", "101", try node.newAddress().text)
+
+        let key = try WalletKey(RecoveryPhrase())
+        let own = try BitcoinAddress(publicKeyHash: key.publicKeyHash, network: .regtest)
+        for amount in ["0.4", "0.3", "0.2"] { try node.cli("sendtoaddress", own.text, amount) }
+        try await core.update()
+
+        let file = try TokenFile()
+        let server = try BackendServer.application(
+            readers: [.regtest: core], tokens: AccessTokens(file: file.url), lifetimes: .none,
+            logger: Logger(label: "test")
+        )
+        try await server.test(.live) { client in
+            let port = try #require(client.port)
+            let url = try #require(URL(string: "http://localhost:\(port)"))
+            let app = BackendReader(
+                network: .regtest, connection: .init(url: url, accessToken: Sensitive(file.token)),
+                client: HTTPClient()
+            )
+            func coins() async throws -> [UnspentOutput] { try await app.unspentOutputs(of: own).value }
+
+            // Unconfirmed coins are not spent.
+            let target = try node.newAddress("bech32m")
+            let unconfirmed = try await coins()
+            #expect(unconfirmed.count == 3)
+            #expect(throws: PaymentError.insufficientFunds) {
+                try Payment(to: target, amount: Satoshis(1000), from: unconfirmed, feeRate: 2)
+            }
+            try node.cli("-generate", "1")
+            try await core.update()
+
+            // Two inputs with change, then everything that is left, to every kind of address.
+            let payment = try Payment(
+                to: target, amount: Satoshis(60_000_000), from: try await coins(), feeRate: 2
+            )
+            #expect(payment.coins.count == 2 && payment.change != nil)
+            let signed = try key.sign(payment)
+            try await app.broadcast(signed)
+            try await app.broadcast(signed) // Sending it twice pays once.
+            try await core.update()
+            let pending = try await app.transaction(signed.id).value
+            #expect(pending.status == .pending && pending.fee == payment.fee)
+            #expect((payment.virtualSize - 1...payment.virtualSize).contains(pending.virtualSize))
+            #expect(try await app.balance(of: target).value.pending == Satoshis(60_000_000))
+
+            // The same coins cannot be spent again without a higher fee.
+            let double = try key.sign(Payment(
+                to: try node.newAddress(), amount: Satoshis(60_000_000), from: payment.coins, feeRate: 2
+            ))
+            await #expect(throws: NetworkError.rejected) { try await app.broadcast(double) }
+
+            for type in ["legacy", "p2sh-segwit", "bech32"] {
+                try node.cli("-generate", "1")
+                try await core.update()
+                let next = try node.newAddress(type)
+                let available = try await coins()
+                let amount = type == "bech32"
+                    ? try #require(Payment.maximum(from: available, feeRate: 1.5, to: next)) : Satoshis(1_000_000)
+                let payment = try Payment(to: next, amount: amount, from: available, feeRate: 1.5)
+                try await app.broadcast(key.sign(payment))
+                try node.cli("-generate", "1")
+                try await core.update()
+                #expect(try await app.balance(of: next).value.confirmed == amount)
+            }
+            let balance = try await app.balance(of: own).value
+            #expect(balance.total == .zero && balance.transactionCount == 7)
+        }
     }
 
     @Test func followsReorganisationsAndRestarts() async throws {

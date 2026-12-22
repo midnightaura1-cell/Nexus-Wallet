@@ -1,7 +1,7 @@
 /// A checked request, ready to show on a review screen.
 ///
-/// Reviewing is where Phase 2 stops. Nothing can submit a review: there is no
-/// signing, broadcasting or trading code, and `unavailableReason` says so.
+/// Nothing can submit this review, and `unavailableReason` says why: there is no
+/// key to pay with, or no provider to trade with. Real payments use `PaymentModel`.
 public struct TransactionReview: Hashable, Sendable {
     public struct Row: Hashable, Identifiable, Sendable {
         public let label: String

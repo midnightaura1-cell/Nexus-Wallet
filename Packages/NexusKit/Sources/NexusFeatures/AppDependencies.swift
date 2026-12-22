@@ -17,7 +17,7 @@ public struct AppDependencies: Sendable {
     public let watchlist: any WatchlistRepository
     public let preferences: any PreferencesRepository
     public let cache: any HoldingCache
-    /// Holds the access token of the backend.
+    /// Holds the wallet's recovery phrase and the access token of the backend.
     public let secureStore: any SecureStore
     public let authenticator: any UserAuthenticator
 

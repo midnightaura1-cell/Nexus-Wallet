@@ -115,6 +115,41 @@ final class NexusWalletUITests: XCTestCase {
         XCTAssertTrue(element("backend-token-error", in: app).waitForExistence(timeout: 10))
     }
 
+    // MARK: Own wallet
+
+    func testCreatedWalletHasAnAddress() {
+        let app = launchApp()
+        open("Wallet", in: app)
+        press(element("asset-BTC", in: app))
+        press(element("create-wallet", in: app))
+        XCTAssertTrue(element("phrase-word", in: app).waitForExistence(timeout: 10))
+        let save = element("save-wallet", in: app)
+        XCTAssertFalse(save.isEnabled)
+        let toggle = element("phrase-written", in: app)
+        #if os(iOS)
+        for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        for _ in 0..<4 where !save.isHittable { app.swipeUp() }
+        #else
+        press(toggle)
+        #endif
+        XCTAssertTrue(save.isEnabled)
+        press(save)
+
+        // The address is there at once, and Receive offers it.
+        let shown = element("wallet-address", in: app)
+        XCTAssertTrue(shown.waitForExistence(timeout: 10))
+        let address = text(of: shown)
+        XCTAssertTrue(address.hasPrefix("tb1q"), address)
+        #if os(iOS)
+        open("Dashboard", in: app)
+        #endif
+        openFlow("Receive", in: app)
+        let received = element("receive-address", in: app)
+        XCTAssertTrue(received.waitForExistence(timeout: 10))
+        XCTAssertEqual(text(of: received), address)
+    }
+
     // MARK: Accessibility and layout
 
     func testPagesPassAccessibilityAudit() throws {
@@ -261,6 +296,11 @@ final class NexusWalletUITests: XCTestCase {
 
     private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)[identifier].firstMatch
+    }
+
+    /// The Mac has text as the value, iOS as the label.
+    private func text(of element: XCUIElement) -> String {
+        element.label.isEmpty ? element.value as? String ?? "" : element.label
     }
 
     private func press(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {

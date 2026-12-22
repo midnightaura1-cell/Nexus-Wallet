@@ -2,11 +2,12 @@
 
 A native crypto wallet for iPhone, iPad and Mac, written in Swift and SwiftUI.
 
-**Status: Phase 3 (real Bitcoin data).** The app is read-only. You can follow public
-Bitcoin addresses and see their balance, unspent outputs, transactions, value and
+**Status: Phase 4 (wallet on test networks).** Create a wallet on your device, receive
+test coins and send them on Testnet4 and Signet. You can also follow any public
+Bitcoin address, on Mainnet too, and see their balance, unspent outputs, transactions, value and
 performance, from a public service or from your own [backend](Backend/README.md).
-Send, Swap, Buy and Sell check what you enter and show a review, but stop there:
-the app holds no keys and cannot sign, send or trade. Ethereum, Solana and Cosmos
+On Mainnet the app has no keys and cannot sign or send. Swap, Buy and Sell check what
+you enter and show a review, but stop there, as no exchange is connected. Ethereum, Solana and Cosmos
 are listed but not connected, so no balance is shown for them. New installs start
 on Testnet4.
 

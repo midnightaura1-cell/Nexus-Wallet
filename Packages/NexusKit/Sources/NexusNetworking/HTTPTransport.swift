@@ -30,6 +30,11 @@ public struct URLSessionTransport: HTTPTransport {
         if let token = request.bearerToken {
             result.setValue("Bearer \(token.reveal())", forHTTPHeaderField: "Authorization")
         }
+        if let body = request.body {
+            result.httpMethod = "POST"
+            result.httpBody = Data(body.utf8)
+            result.setValue("text/plain; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        }
         return result
     }
 

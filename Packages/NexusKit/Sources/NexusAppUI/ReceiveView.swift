@@ -15,12 +15,13 @@ struct ReceiveView: View {
     var body: some View {
         FormPage {
             LoadableView(state: session.watchlist.state, retry: session.watchlist.load) { addresses in
-                if let watched = addresses.first(where: { $0.id == selection }) ?? addresses.first {
+                if let watched = addresses.first(where: { $0.id == selection })
+                    ?? addresses.first(where: { $0.address == ownAddress }) ?? addresses.first {
                     content(watched, of: addresses)
                 } else {
                     EmptyState(
                         "No Address to Share",
-                        message: "Add an address you control to receive bitcoin to it.",
+                        message: "Create a wallet under Wallet › Bitcoin, or add an address you control.",
                         systemImage: "qrcode", actionTitle: "Add Address"
                     ) { isAdding = true }
                 }
@@ -29,6 +30,8 @@ struct ReceiveView: View {
         .navigationTitle("Receive")
         .sheet(isPresented: $isAdding) { AddAddressView() }
     }
+
+    private var ownAddress: String? { session.wallet.address(on: session.network)?.text }
 
     @ViewBuilder
     private func content(_ watched: WatchedAddress, of addresses: [WatchedAddress]) -> some View {
@@ -69,8 +72,11 @@ struct ReceiveView: View {
             }
         }
         NoticeBanner(
-            "Only share this address if you hold its private key in another wallet. "
-                + "NexusWallet can’t spend what arrives here.",
+            watched.address == ownAddress
+                ? "This address belongs to your wallet on this device. Send it only \(watched.network.displayName) "
+                    + "coins: real bitcoin sent here can’t be used by this version."
+                : "Only share this address if you hold its private key in another wallet. "
+                    + "NexusWallet can’t spend what arrives here.",
             kind: .information
         )
         VStack(spacing: Spacing.compact) {
