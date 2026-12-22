@@ -1,0 +1,69 @@
+# Architecture
+
+Two thin app targets share one local Swift package, `Packages/NexusKit`. The apps
+contain only their entry point and assets. Everything else is a module in the package.
+
+```
+ iOS app        macOS app
+     └──────┬──────┘
+        NexusAppUI ───────────► NexusDesignSystem
+            │  SwiftUI screens      colours, components
+            ▼
+       NexusFeatures   screen state and app logic, no SwiftUI
+        │        │         │
+        ▼        ▼         ▼
+ NexusBitcoin NexusStorage NexusSecurity
+        │     SwiftData    Keychain,
+        ▼     database     authentication
+ NexusNetworking
+   HTTPS GET only
+
+ NexusCore (configuration, logging, amounts, networks) is used by every
+ module except NexusSecurity, which depends on nothing.
+```
+
+`Package.swift` lists what each module may import, so the compiler rejects a
+shortcut such as storage code calling the network.
+
+## Decisions
+
+**One package with several modules.** Modules give the same isolation as separate
+packages with a single manifest to maintain. A module can become its own package later.
+
+**State lives in `NexusFeatures`.** Models are `@MainActor @Observable` classes without
+SwiftUI, so logic is tested without launching an app.
+
+**Dependencies are passed in.** `AppDependencies` holds every service behind a protocol.
+`.live()` is the real app. `.offline()` has an empty in-memory database and no network; previews
+and UI tests use it, and it is not compiled into Release builds. There is no sample financial
+data in the app.
+
+**One configuration.** `AppConfiguration` is created once at launch from the app bundle and
+holds the server, timeouts, retry rules and identifiers. It must never hold secrets.
+
+**Typed errors.** Each module throws its own small error type. `AppError` gathers them and gives
+each a sentence for the user and a fixed code for logs. Unknown errors become `.unexpected`, so
+their details never reach the screen or the log.
+
+**Logging that cannot leak.** `LogEvent` accepts only literals, numbers and durations, so logging
+an address or URL is a compile error. `SystemLogger` sends events to OSLog.
+
+**Swift 6 language mode.** Data races are compile errors. Repositories and the Keychain
+are actors.
+
+**SwiftData behind protocols.** Screens use `WatchlistRepository` and `PreferencesRepository`
+with plain value types; the `@Model` classes never leave `NexusStorage`. Each repository is a
+`@ModelActor`. The schema is versioned from the start. If the database cannot be opened, the
+app says so instead of deleting or recreating it.
+
+**No third-party code.** A wallet's dependencies are part of its attack surface.
+
+**Integer amounts.** `Satoshis` wraps `Int64`, with checked arithmetic for server data.
+
+## Adding a screen
+
+1. Put its state in a model in `NexusFeatures`, with tests.
+2. Put its view in `NexusAppUI`, using colours and components from `NexusDesignSystem`.
+3. Add it to `MainView`. Both apps pick it up.
+
+New files inside `Packages/NexusKit` need no Xcode project change.

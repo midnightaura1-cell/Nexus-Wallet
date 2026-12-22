@@ -1,0 +1,79 @@
+import NexusBitcoin
+import NexusCore
+import NexusNetworking
+import NexusSecurity
+import NexusStorage
+
+/// Every failure the app can show. Modules throw their own small error types;
+/// this gathers them into one, with a sentence for the user and a code for logs.
+public enum AppError: Error, Equatable, Sendable {
+    case configuration(ConfigurationError)
+    case network(NetworkError)
+    case address(BitcoinAddress.ValidationError)
+    case storage(StorageError)
+    case secureStore(SecureStoreError)
+    case authentication(AuthenticationError)
+    case unexpected
+
+    public init(_ error: any Error) {
+        self = switch error {
+        case let error as AppError: error
+        case let error as ConfigurationError: .configuration(error)
+        case let error as NetworkError: .network(error)
+        case let error as BitcoinAddress.ValidationError: .address(error)
+        case let error as StorageError: .storage(error)
+        case let error as SecureStoreError: .secureStore(error)
+        case let error as AuthenticationError: .authentication(error)
+        default: .unexpected
+        }
+    }
+
+    /// One plain sentence the user can act on, without internal details.
+    public var message: String {
+        switch self {
+        case .configuration:
+            "NexusWallet isn’t set up correctly. Reinstall the app."
+        case .network(.unreachable):
+            "Can’t reach the Bitcoin network. Check your connection and try again."
+        case .network(.timedOut):
+            "The Bitcoin network took too long to respond. Try again."
+        case .network(.rateLimited):
+            "Too many requests. Wait a minute and try again."
+        case .network:
+            "The blockchain service returned something unexpected. Try again later."
+        case .address(.malformed):
+            "That isn’t a valid Bitcoin address. Check it for typos."
+        case .address(.wrongNetwork):
+            "That address belongs to a different Bitcoin network."
+        case .storage(.alreadyWatched):
+            "You’re already watching that address."
+        case .storage(.writeFailed):
+            "Your change couldn’t be saved."
+        case .storage:
+            "Your saved data couldn’t be read. It has not been changed."
+        case .secureStore:
+            "The Keychain isn’t available. Unlock your device and try again."
+        case .authentication(.unavailable):
+            "Set up a device passcode or password to use App Lock."
+        case .authentication(.failed):
+            "Your identity couldn’t be confirmed."
+        case .unexpected:
+            "Something went wrong. Try again."
+        }
+    }
+
+    /// A fixed name that is safe to log.
+    public var logCode: StaticString {
+        switch self {
+        case .configuration(.missingBundleIdentifier): "configuration.missing-bundle-identifier"
+        case .configuration(.invalidServiceURL): "configuration.invalid-service-url"
+        case .network(let error): error.logCode
+        case .address(.malformed): "address.malformed"
+        case .address(.wrongNetwork): "address.wrong-network"
+        case .storage(let error): error.logCode
+        case .secureStore(let error): error.logCode
+        case .authentication(let error): error.logCode
+        case .unexpected: "unexpected"
+        }
+    }
+}

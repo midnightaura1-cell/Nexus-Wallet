@@ -1,0 +1,8 @@
+// Copy this file to Local.xcconfig (git-ignored) and fill in your own values.
+// Needed only for running on a physical iPhone or testing the Keychain on a Mac.
+
+DEVELOPMENT_TEAM = ABCDE12345
+NEXUS_BUNDLE_ID = com.yourcompany.nexuswallet
+
+// Uncomment to sign the Mac app with your team instead of "Sign to Run Locally".
+// NEXUS_MAC_SIGN_IDENTITY = Apple Development
