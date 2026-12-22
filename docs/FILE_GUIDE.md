@@ -81,7 +81,7 @@
 | File | Purpose |
 | --- | --- |
 | `SecureStore.swift` | Interface for storing secrets, and an in-memory version for tests |
-| `KeychainSecureStore.swift` | Keychain version. Unused until a later phase has secrets |
+| `KeychainSecureStore.swift` | Keychain version, for the backend access token |
 | `UserAuthenticator.swift` | Interface for confirming the device owner |
 | `DeviceOwnerAuthenticator.swift` | Face ID, Touch ID or passcode |
 | `Sensitive.swift` | Wrapper that hides a secret from logs |
@@ -92,9 +92,12 @@
 | --- | --- |
 | `BlockchainReader.swift` | The read-only interface |
 | `PriceReader.swift` | Current and past bitcoin prices |
-| `BlockchainModels.swift` | Balance, transaction and fee types |
-| `MempoolSpaceReader.swift` | Reads from mempool.space |
-| `MempoolSpaceDTOs.swift` | The service's JSON format and its conversion |
+| `BlockchainModels.swift` | Balance, output, transaction, fee and chain status types |
+| `Observed.swift` | A value with its network, source and time; the JSON frame of the backend |
+| `ResponseValidation.swift` | Rejects impossible server data |
+| `BackendReader.swift` | Reads through a NexusWallet backend |
+| `EsploraReader.swift` | Reads from mempool.space or another Esplora server |
+| `EsploraDTOs.swift` | That service's JSON format and its conversion |
 | `BitcoinAddress.swift` | A validated address |
 | `SegwitAddress.swift` | Checks `bc1…` and `tb1…` addresses (BIP-173, BIP-350) |
 | `Base58Check.swift` | Checks older `1…`, `3…`, `m…`, `n…` and `2…` addresses |
@@ -105,10 +108,11 @@
 | File | Purpose |
 | --- | --- |
 | `WatchlistRepository.swift` | Interface for saved addresses |
-| `PreferencesRepository.swift` | Interface for the network, App Lock and display settings |
+| `PreferencesRepository.swift` | Interface for the network, backend, App Lock and display settings |
+| `HoldingCache.swift` | Interface for the last known balances |
 | `Persistence.swift` | Opens the SwiftData database, on disk or in memory |
 | `Schema.swift` | Versioned SwiftData tables and migration plan |
-| `SwiftDataRepositories.swift` | SwiftData versions of the two interfaces |
+| `SwiftDataRepositories.swift` | SwiftData versions of the three interfaces |
 | `StorageError.swift` | Everything that can go wrong |
 
 ### `Sources/NexusFeatures`: app logic
@@ -117,9 +121,10 @@
 | --- | --- |
 | `AppDependencies.swift` | Dependency injection: the live services, and an offline set for previews and UI tests |
 | `AppError.swift` | Gathers all errors; user messages and log codes |
-| `AppModel.swift` | Selected network and App Lock |
-| `WalletSession.swift` | The shared models of one network |
-| `NetworkStatusModel.swift` | Block height and fees |
+| `AppModel.swift` | Selected network, backend connection and App Lock |
+| `WalletSession.swift` | The shared models of one network, and automatic refresh |
+| `NetworkStatusModel.swift` | Chain status and fees |
+| `RemoteValue.swift` | A value one screen loads for itself |
 | `PortfolioModel.swift` | Loads balances, activity and market value |
 | `Portfolio.swift` | Totals, merged activity, filters and confirmations |
 | `Performance.swift` | Rebuilds past values for the chart |
@@ -142,6 +147,9 @@
 | `AssetValue.swift` | An asset's balance, or why there is none |
 | `AddAddressView.swift` | Add-address form |
 | `AddressDetailView.swift` | One watched address |
+| `UnspentOutputsView.swift` | Unspent outputs of an address |
+| `FreshnessLabel.swift` | Whether balances are live or saved, and their time |
+| `BackendSettings.swift` | Server in use, and the form to connect a backend |
 | `ActivityView.swift` | Transaction list and details |
 | `ReceiveView.swift` | Address and QR code |
 | `SendView.swift` | Send form |
@@ -162,11 +170,12 @@
 | `NexusNetworkingTests/HTTPClientTests.swift` | HTTPS rule, retries, errors, size limit, private logs |
 | `NexusSecurityTests/SecurityTests.swift` | In-memory store and redaction |
 | `NexusBitcoinTests/BitcoinAddressTests.swift` | Valid and invalid addresses, SHA-256 |
-| `NexusBitcoinTests/MempoolSpaceReaderTests.swift` | Parsing, plus optional live tests |
-| `NexusStorageTests/StorageTests.swift` | SwiftData saving, reopening, upgrading from Phase 1, duplicates, unusable database (Apple platforms only) |
+| `NexusBitcoinTests/EsploraReaderTests.swift` | Parsing and checks of both readers, balance and confirmation rules, optional live tests |
+| `NexusFeaturesTests/FakeCache.swift` | In-memory cache for tests |
+| `NexusStorageTests/StorageTests.swift` | SwiftData saving, cache, reopening, upgrading from Phase 1, duplicates, unusable database (Apple platforms only) |
 | `NexusFeaturesTests/PortfolioTests.swift` | Totals, activity, chart, prices, failed refreshes |
 | `NexusFeaturesTests/TransactionFormTests.swift` | Amount input, Send, Swap, Buy and Sell checks |
-| `NexusFeaturesTests/ModelTests.swift` | App Lock, network choice, screen logic, error mapping |
+| `NexusFeaturesTests/ModelTests.swift` | App Lock, network choice, backend connection, screen logic, error mapping |
 
 ## `Tests/`: tests that need the app
 
@@ -175,6 +184,37 @@
 | `AppTests/KeychainSecureStoreTests.swift` | The real Keychain |
 | `AppTests/BuiltAppTests.swift` | Settings in the built app |
 | `UITests/NexusWalletUITests.swift` | Navigation, empty and error states, form checks, accessibility audit, large text, landscape |
+
+## `Backend/`: the server
+
+| File | Purpose |
+| --- | --- |
+| `README.md` | Running it, settings and the API |
+| `Package.swift`, `Package.resolved` | Dependencies and their exact versions |
+| `Sources/CSQLite/` | Makes the system's SQLite usable from Swift |
+| `Sources/nexus-backend/main.swift` | The command: `serve` and `new-token` |
+
+`Sources/NexusBackend`:
+
+| File | Purpose |
+| --- | --- |
+| `BackendConfiguration.swift` | Settings from environment variables |
+| `BackendServer.swift` | Puts everything together |
+| `API.swift` | The endpoints and their input checks |
+| `APIError.swift` | Error codes, statuses and JSON responses |
+| `Middleware.swift` | Access log, authentication and limits |
+| `AccessTokens.swift` | Creates and verifies tokens |
+| `RateLimiter.swift` | Requests per minute |
+| `CachingReader.swift` | Short cache; joins identical requests |
+| `CoreRPC.swift` | Read-only calls to Bitcoin Core |
+| `CoreModels.swift` | Bitcoin Core's JSON format |
+| `CoreReader.swift` | Follows a node and answers from the index |
+| `ChainIndex.swift` | Addresses, outputs and spending, in SQLite |
+| `Database.swift` | Small SQLite wrapper |
+| `ProviderError.swift` | Problems of a provider |
+
+`Tests/NexusBackendTests`: `APITests.swift` (endpoints, limits, errors, private logs),
+`BitcoinCoreTests.swift` (a real node on a private chain) and `LiveTests.swift` (real public data).
 
 ## `docs/`
 

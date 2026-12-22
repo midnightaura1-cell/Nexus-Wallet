@@ -15,7 +15,7 @@ contain only their entry point and assets. Everything else is a module in the pa
  NexusBitcoin NexusStorage NexusSecurity
         │     SwiftData    Keychain,
         ▼     database     authentication
- NexusNetworking
+ NexusNetworking ──► NexusSecurity
    HTTPS GET only
 
  NexusCore (configuration, logging, amounts, networks) is used by every
@@ -65,6 +65,20 @@ another network replaces it, so data from two networks cannot mix.
 
 **Totals are complete or absent.** If one address cannot be read, no total is shown. The chart is
 rebuilt from real transactions and prices, and starts later rather than guess missing history.
+
+**One interface for blockchain data.** `BlockchainReader` is implemented by `BackendReader`
+(a NexusWallet backend) and `EsploraReader` (mempool.space or your own server). The backend in
+`Backend/` uses the same protocol, models and checks for its providers, so both sides share one
+JSON format. It is a separate package, and its dependencies never reach the apps.
+
+**Every value says where it is from.** `Observed` carries the network, source and time. A reader
+rejects answers for another network or address, and impossible amounts.
+
+**Live, saved or nothing.** The last balances are kept for a day for use without a connection and
+are marked as saved. Data is called live only within three minutes of a provider confirming it.
+
+**No silent fallback.** With a backend chosen, a missing token or a failing server is an error.
+The app does not turn to the public service, which would then learn the addresses.
 
 **Unavailable is a state.** `Asset.isConnected` decides whether an asset may show a balance.
 `TransactionReview` carries the reason it cannot be carried out, and nothing accepts one.

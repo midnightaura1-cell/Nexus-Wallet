@@ -1,6 +1,6 @@
 # Roadmap
 
-Phases 1 and 2 are written. Later phases are proposals to discuss first.
+Phases 1 to 3 are written. Later phases are proposals to discuss first.
 
 ## Phase 1: Foundation
 
@@ -10,7 +10,7 @@ Phases 1 and 2 are written. Later phases are proposals to discuss first.
 - Read-only overview, watchlist, address details, settings and App Lock
 - Unit and UI test targets, documentation
 
-## Phase 2: Interface (this version)
+## Phase 2: Interface
 
 - Design system: colours, type, buttons, fields, cards, asset rows, chart, sheets and states
 - Dashboard, wallet, asset details and activity, from real Bitcoin data
@@ -18,12 +18,17 @@ Phases 1 and 2 are written. Later phases are proposals to discuss first.
 - Security, network, privacy and application settings
 - Tabs and sheets on iPhone, sidebar and columns on Mac
 
-## Phase 3: Better reading (proposed)
+## Phase 3: Real Bitcoin data (this version)
+
+- Backend with a read-only API, on Bitcoin Core for test networks or an Esplora server
+- Address index: balances, unspent outputs, spending, history, mempool, reorganisations
+- Apps: own backend, automatic refresh, offline cache, unspent outputs, transaction details
+
+## Next: Better reading (proposed)
 
 - Ethereum, Solana and Cosmos readers
-
-- Full transaction history with paging, and an offline cache
-- Custom server, so addresses need not go to a public service
+- History beyond the newest 100 transactions per address
+- Checking balances against block headers, so the server need not be trusted
 - QR scanning, app icon, localisation, privacy manifest
 
 ## Phase 4: Keys on test networks (proposed)

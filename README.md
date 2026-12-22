@@ -2,8 +2,9 @@
 
 A native crypto wallet for iPhone, iPad and Mac, written in Swift and SwiftUI.
 
-**Status: Phase 2 (interface).** The app is read-only. You can follow public
-Bitcoin addresses and see their balance, value, performance and activity.
+**Status: Phase 3 (real Bitcoin data).** The app is read-only. You can follow public
+Bitcoin addresses and see their balance, unspent outputs, transactions, value and
+performance, from a public service or from your own [backend](Backend/README.md).
 Send, Swap, Buy and Sell check what you enter and show a review, but stop there:
 the app holds no keys and cannot sign, send or trade. Ethereum, Solana and Cosmos
 are listed but not connected, so no balance is shown for them. New installs start
@@ -22,6 +23,7 @@ troubleshooting are in [docs/BUILDING.md](docs/BUILDING.md).
 ## Documentation
 
 - [Building and testing](docs/BUILDING.md)
+- [Backend](Backend/README.md): the server between the apps and Bitcoin Core
 - [Architecture](docs/ARCHITECTURE.md)
 - [Security and privacy](docs/SECURITY.md)
 - [Roadmap](docs/ROADMAP.md)

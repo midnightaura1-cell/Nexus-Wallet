@@ -55,6 +55,8 @@ swift test --package-path Packages/NexusKit
 NEXUS_LIVE_TESTS=1 swift test --package-path Packages/NexusKit --filter LiveReaderTests
 ```
 
+The backend has its own instructions and tests in [Backend/README.md](../Backend/README.md).
+
 ## Run on your own iPhone
 
 1. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig`.
