@@ -176,8 +176,10 @@ final class NexusWalletUITests: XCTestCase {
                 case .sufficientElementDescription: return [.group, .other, .outline].contains(element.elementType)
                 // The sidebar's text and the window's buttons are drawn by macOS.
                 case .contrast: return element.identifier.hasPrefix("page-")
-                case .parentChild: return app.windows.firstMatch.buttons[XCUIIdentifierZoomWindow].frame
-                    .intersects(element.frame)
+                // The third button is Zoom or Full Screen, depending on the window.
+                case .parentChild: return app.windows.firstMatch.buttons
+                    .matching(NSPredicate(format: "identifier BEGINSWITH '_XCUI:'")).allElementsBoundByIndex
+                    .contains { $0.frame.intersects(element.frame) }
                 default: return false
                 }
                 #endif
