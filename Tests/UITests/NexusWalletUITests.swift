@@ -68,10 +68,9 @@ final class NexusWalletUITests: XCTestCase {
     func testAddedAddressCanBeReceivedTo() {
         let app = launchApp()
         addAddress(in: app)
-        // A row is one element that contains the label, and the Mac has it as the value.
-        let row = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS 'Savings' OR value CONTAINS 'Savings'")).firstMatch
+        let row = element("watched-address", in: app)
         XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(text(of: row).contains("Savings"), text(of: row))
         open("Dashboard", in: app)
         openFlow("Receive", in: app)
         XCTAssertTrue(element("receive-address", in: app).waitForExistence(timeout: 10))

@@ -134,6 +134,7 @@ private struct WatchedAddressesSection: View {
                                 .truncationMode(.middle)
                         }
                     }
+                    .accessibilityIdentifier("watched-address")
                     // The wallet's own address stays as long as the wallet does.
                     .contextMenu {
                         if !isOwn(watched) { Button("Remove", role: .destructive) { remove(watched) } }
