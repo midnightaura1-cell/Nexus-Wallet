@@ -116,14 +116,26 @@ final class NexusWalletUITests: XCTestCase {
 
     func testPagesPassAccessibilityAudit() throws {
         let app = launchApp()
-        let pages = ["Dashboard", "Wallet", "Activity", "Settings"]
-        for page in pages {
+        // On iOS the audit doubts the text size of anything in a lazy grid, which does
+        // scale: testTextGrowsWithTheTextSize measures it instead.
+        #if os(iOS)
+        let audits = XCUIAccessibilityAuditType.all.subtracting(.dynamicType)
+        #else
+        let audits = XCUIAccessibilityAuditType.all
+        #endif
+        for page in ["Dashboard", "Wallet", "Activity", "Settings"] {
             open(page, in: app)
             assertTitle(page, in: app)
             continueAfterFailure = true // Report every issue, not just the first.
-            try app.performAccessibilityAudit { issue in
+            try app.performAccessibilityAudit(for: audits) { issue in
+                print("Audit: \(issue.compactDescription), \(issue.element?.debugDescription.prefix(300) ?? "no element")")
+                #if os(iOS)
                 // iOS draws the tab bar itself, over whatever scrolls behind it.
-                issue.auditType == .contrast && pages.contains(issue.element?.label ?? "")
+                guard issue.auditType == .contrast, let frame = issue.element?.frame else { return false }
+                return app.tabBars.firstMatch.frame.intersects(frame)
+                #else
+                return false
+                #endif
             }
             continueAfterFailure = false
         }
@@ -134,6 +146,24 @@ final class NexusWalletUITests: XCTestCase {
         let app = launchApp(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         openFlow("Buy", in: app)
         XCTAssertTrue(element("trade-amount", in: app).waitForExistence(timeout: 10))
+    }
+
+    func testTextGrowsWithTheTextSize() {
+        let identifiers = ["action-Swap", "action-Buy", "asset-ETH", "asset-SOL", "asset-ATOM"]
+        func heights(_ size: String) -> [CGFloat] {
+            let app = launchApp(["-UIPreferredContentSizeCategoryName", size])
+            XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 10))
+            return identifiers.map { identifier in
+                let item = element(identifier, in: app)
+                for _ in 0..<8 where !(item.exists && item.isHittable) { app.swipeUp() }
+                return item.frame.height
+            }
+        }
+        let standard = heights("UICTContentSizeCategoryL")
+        let largest = heights("UICTContentSizeCategoryAccessibilityXXXL")
+        for (index, identifier) in identifiers.enumerated() {
+            XCTAssertGreaterThan(largest[index], standard[index] * 1.2, identifier)
+        }
     }
 
     func testLandscape() {
