@@ -1,0 +1,12 @@
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+
+# Personal signing settings
+Config/Local.xcconfig
+
+# Address index and access tokens of a local backend
+Backend/data/

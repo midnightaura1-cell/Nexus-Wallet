@@ -1,0 +1,866 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0071D39750C3A71A5DE73BFB /* NexusAppUI in Frameworks */ = {isa = PBXBuildFile; productRef = BD8121AE4E523B18303373AD /* NexusAppUI */; };
+		1BBD9001A6EDE19F54BAC6F4 /* NexusWalletUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C386D198619C05A53CF304D0 /* NexusWalletUITests.swift */; };
+		4E0D631A4F9982E81DAF8E3C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B3F7D71FFF46F2D68773C047 /* Assets.xcassets */; };
+		51A21CBDE9540C0A1F7FDF60 /* NexusWalletMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E0C707E6AF3078347F90517 /* NexusWalletMacApp.swift */; };
+		569827AD15F0895A6FCA82C8 /* NexusWalletUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C386D198619C05A53CF304D0 /* NexusWalletUITests.swift */; };
+		628CBD4F3A2F860D7775184D /* BuiltAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D23E6CB8AF1D47926EF7C715 /* BuiltAppTests.swift */; };
+		68221830506D598549C846E7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8828E9158E7C2E1B26207B59 /* Assets.xcassets */; };
+		8C5EEA0B8A264A6B476A3ED7 /* BuiltAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D23E6CB8AF1D47926EF7C715 /* BuiltAppTests.swift */; };
+		8E3C1539B1DBD1608594008B /* NexusAppUI in Frameworks */ = {isa = PBXBuildFile; productRef = E1597A9E3BB41C480D9D2363 /* NexusAppUI */; };
+		AC20A8FD805F3E3932EFE154 /* KeychainSecureStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E0936F7C5FB783D951E3B06 /* KeychainSecureStoreTests.swift */; };
+		AF2BEFA710F6202F1CA6EDA4 /* NexusSecurity in Frameworks */ = {isa = PBXBuildFile; productRef = 9E0069362C751B2A822F7737 /* NexusSecurity */; };
+		D704CB26C91B4BB841715E87 /* KeychainSecureStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E0936F7C5FB783D951E3B06 /* KeychainSecureStoreTests.swift */; };
+		D7454B334C02E226515FE739 /* NexusSecurity in Frameworks */ = {isa = PBXBuildFile; productRef = 278F09610F5B62723D03CB11 /* NexusSecurity */; };
+		EE54A6FCB3192FC65B9B71FF /* NexusWalletiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF498DC780CDA9EF49C5964 /* NexusWalletiOSApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5A1698025F5E2B4F46659C8D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 17DE18CD978049739B56D16F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4D2E1A7D02CE12BE1C023C54;
+			remoteInfo = "NexusWallet-macOS";
+		};
+		65B3084862F087BDFE41AA57 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 17DE18CD978049739B56D16F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4D2E1A7D02CE12BE1C023C54;
+			remoteInfo = "NexusWallet-macOS";
+		};
+		66D66DAFCFA8042397CD9AF8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 17DE18CD978049739B56D16F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3BD7189DA7E00A08C2239074;
+			remoteInfo = "NexusWallet-iOS";
+		};
+		C4D39F66DBB4033317B79A32 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 17DE18CD978049739B56D16F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3BD7189DA7E00A08C2239074;
+			remoteInfo = "NexusWallet-iOS";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		05D97B34B91581387CA54173 /* SECURITY.md */ = {isa = PBXFileReference; includeInIndex = 1; path = SECURITY.md; sourceTree = "<group>"; };
+		0E0936F7C5FB783D951E3B06 /* KeychainSecureStoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeychainSecureStoreTests.swift; sourceTree = "<group>"; };
+		141407520E1ACA07C20E3AD1 /* Local.xcconfig.example */ = {isa = PBXFileReference; includeInIndex = 1; path = Local.xcconfig.example; sourceTree = "<group>"; };
+		1FF498DC780CDA9EF49C5964 /* NexusWalletiOSApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NexusWalletiOSApp.swift; sourceTree = "<group>"; };
+		20E67A9F590B7FFC1F17694A /* NexusWallet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NexusWallet.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2E0C707E6AF3078347F90517 /* NexusWalletMacApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NexusWalletMacApp.swift; sourceTree = "<group>"; };
+		3D6F53F8F78CA03A3D600CCA /* NexusWallet-iOS-UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "NexusWallet-iOS-UITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		3F897C32418212009AD70F97 /* ARCHITECTURE.md */ = {isa = PBXFileReference; includeInIndex = 1; path = ARCHITECTURE.md; sourceTree = "<group>"; };
+		4071830D399656814B9BD8B2 /* Project.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Project.xcconfig; sourceTree = "<group>"; };
+		4826E229B21102C787391FB3 /* NexusWallet-iOS-Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "NexusWallet-iOS-Tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		48DE4F8C1541A0F46D7BE17D /* macOS-App.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "macOS-App.xcconfig"; sourceTree = "<group>"; };
+		5E531A8582B241E81EE7C67B /* README.md */ = {isa = PBXFileReference; includeInIndex = 1; path = README.md; sourceTree = "<group>"; };
+		60405F10DCB7F4E038F32C25 /* NexusKit */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = wrapper; name = NexusKit; path = Packages/NexusKit; sourceTree = "<group>"; };
+		6B07A87F477009C854DF2755 /* BUILDING.md */ = {isa = PBXFileReference; includeInIndex = 1; path = BUILDING.md; sourceTree = "<group>"; };
+		704EB130F6CBAC88321D4973 /* NexusWallet-macOS-Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "NexusWallet-macOS-Tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		871752C9554759E40A7C9B54 /* macOS-App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = "macOS-App.entitlements"; sourceTree = "<group>"; };
+		8738B28EDCA92597D7C7C787 /* macOS-Tests.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "macOS-Tests.xcconfig"; sourceTree = "<group>"; };
+		8828E9158E7C2E1B26207B59 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B3F7D71FFF46F2D68773C047 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B47D8FFD0E99940967DE3A89 /* iOS-App.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "iOS-App.xcconfig"; sourceTree = "<group>"; };
+		C386D198619C05A53CF304D0 /* NexusWalletUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NexusWalletUITests.swift; sourceTree = "<group>"; };
+		CACFE543B2DA92277F4A7E5F /* FILE_GUIDE.md */ = {isa = PBXFileReference; includeInIndex = 1; path = FILE_GUIDE.md; sourceTree = "<group>"; };
+		D23E6CB8AF1D47926EF7C715 /* BuiltAppTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BuiltAppTests.swift; sourceTree = "<group>"; };
+		D7CC342B659D948A14CA62C8 /* NexusWallet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NexusWallet.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D84AF109704D19F51F5EAC38 /* NexusWallet-macOS-UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "NexusWallet-macOS-UITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		DE12904ED34684474639DE26 /* iOS-Tests.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "iOS-Tests.xcconfig"; sourceTree = "<group>"; };
+		EBAD007E4DCD5993277AC2DB /* ROADMAP.md */ = {isa = PBXFileReference; includeInIndex = 1; path = ROADMAP.md; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		125DAB1D779ED95BD9E85FAE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D7454B334C02E226515FE739 /* NexusSecurity in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		53C17B6DC9FCDB06C57FAB61 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8E3C1539B1DBD1608594008B /* NexusAppUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7079384BEF1A7D18FDBD04EC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AF2BEFA710F6202F1CA6EDA4 /* NexusSecurity in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		944A77A49B0D45CCC2B46707 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0071D39750C3A71A5DE73BFB /* NexusAppUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A118EC42C84DAAA2A2462E08 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C67E856AD52AF5BA15CD8992 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		167F0A070972EF3A0BB33011 /* docs */ = {
+			isa = PBXGroup;
+			children = (
+				3F897C32418212009AD70F97 /* ARCHITECTURE.md */,
+				6B07A87F477009C854DF2755 /* BUILDING.md */,
+				CACFE543B2DA92277F4A7E5F /* FILE_GUIDE.md */,
+				EBAD007E4DCD5993277AC2DB /* ROADMAP.md */,
+				05D97B34B91581387CA54173 /* SECURITY.md */,
+			);
+			name = docs;
+			path = docs;
+			sourceTree = "<group>";
+		};
+		22CE60FC6E529409B65A0D79 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				141407520E1ACA07C20E3AD1 /* Local.xcconfig.example */,
+				4071830D399656814B9BD8B2 /* Project.xcconfig */,
+				B47D8FFD0E99940967DE3A89 /* iOS-App.xcconfig */,
+				DE12904ED34684474639DE26 /* iOS-Tests.xcconfig */,
+				871752C9554759E40A7C9B54 /* macOS-App.entitlements */,
+				48DE4F8C1541A0F46D7BE17D /* macOS-App.xcconfig */,
+				8738B28EDCA92597D7C7C787 /* macOS-Tests.xcconfig */,
+			);
+			name = Config;
+			path = Config;
+			sourceTree = "<group>";
+		};
+		2C9FC4708048CD515DB08DF6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D7CC342B659D948A14CA62C8 /* NexusWallet.app */,
+				4826E229B21102C787391FB3 /* NexusWallet-iOS-Tests.xctest */,
+				3D6F53F8F78CA03A3D600CCA /* NexusWallet-iOS-UITests.xctest */,
+				20E67A9F590B7FFC1F17694A /* NexusWallet.app */,
+				704EB130F6CBAC88321D4973 /* NexusWallet-macOS-Tests.xctest */,
+				D84AF109704D19F51F5EAC38 /* NexusWallet-macOS-UITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		2ED4BE4CBAA26BF90210EF10 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				C386D198619C05A53CF304D0 /* NexusWalletUITests.swift */,
+			);
+			name = UITests;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		2ED66239315A2FA13D46CE5E /* AppTests */ = {
+			isa = PBXGroup;
+			children = (
+				D23E6CB8AF1D47926EF7C715 /* BuiltAppTests.swift */,
+				0E0936F7C5FB783D951E3B06 /* KeychainSecureStoreTests.swift */,
+			);
+			name = AppTests;
+			path = AppTests;
+			sourceTree = "<group>";
+		};
+		3A81D55AD744BF38F78C2A35 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				B3F7D71FFF46F2D68773C047 /* Assets.xcassets */,
+				1FF498DC780CDA9EF49C5964 /* NexusWalletiOSApp.swift */,
+			);
+			name = iOS;
+			path = iOS;
+			sourceTree = "<group>";
+		};
+		652D868A3F5F8E53C1480776 = {
+			isa = PBXGroup;
+			children = (
+				2C9FC4708048CD515DB08DF6 /* Products */,
+				FCA353203C89329F05518FE4 /* Frameworks */,
+				60405F10DCB7F4E038F32C25 /* NexusKit */,
+				22CE60FC6E529409B65A0D79 /* Config */,
+				167F0A070972EF3A0BB33011 /* docs */,
+				5E531A8582B241E81EE7C67B /* README.md */,
+				8D5589AE1129A8C454B018AF /* Apps */,
+				EDC777E3A595E439ACFED190 /* Tests */,
+			);
+			sourceTree = "<group>";
+		};
+		73FB743FE530BDA09B2C4831 /* macOS */ = {
+			isa = PBXGroup;
+			children = (
+				8828E9158E7C2E1B26207B59 /* Assets.xcassets */,
+				2E0C707E6AF3078347F90517 /* NexusWalletMacApp.swift */,
+			);
+			name = macOS;
+			path = macOS;
+			sourceTree = "<group>";
+		};
+		8D5589AE1129A8C454B018AF /* Apps */ = {
+			isa = PBXGroup;
+			children = (
+				3A81D55AD744BF38F78C2A35 /* iOS */,
+				73FB743FE530BDA09B2C4831 /* macOS */,
+			);
+			name = Apps;
+			path = Apps;
+			sourceTree = "<group>";
+		};
+		EDC777E3A595E439ACFED190 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				2ED66239315A2FA13D46CE5E /* AppTests */,
+				2ED4BE4CBAA26BF90210EF10 /* UITests */,
+			);
+			name = Tests;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		FCA353203C89329F05518FE4 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		29732B6A318D2BBDC7AE7027 /* NexusWallet-macOS-Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A80C6342B36AB2B978F0FD82 /* Build configuration list for PBXNativeTarget "NexusWallet-macOS-Tests" */;
+			buildPhases = (
+				10969AF805DC2EEF40C823D5 /* Sources */,
+				125DAB1D779ED95BD9E85FAE /* Frameworks */,
+				8C2E2376D1302176797CEE9B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A3B41B4F3B641399062ED478 /* PBXTargetDependency */,
+			);
+			name = "NexusWallet-macOS-Tests";
+			packageProductDependencies = (
+				278F09610F5B62723D03CB11 /* NexusSecurity */,
+			);
+			productName = "NexusWallet-macOS-Tests";
+			productReference = 704EB130F6CBAC88321D4973 /* NexusWallet-macOS-Tests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		3BD7189DA7E00A08C2239074 /* NexusWallet-iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6B3BF08707602EF9D756E0DD /* Build configuration list for PBXNativeTarget "NexusWallet-iOS" */;
+			buildPhases = (
+				7FCE7F594D61F15540BE6807 /* Sources */,
+				944A77A49B0D45CCC2B46707 /* Frameworks */,
+				7A5DCB03263E67F37D28BDF3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "NexusWallet-iOS";
+			packageProductDependencies = (
+				BD8121AE4E523B18303373AD /* NexusAppUI */,
+			);
+			productName = "NexusWallet-iOS";
+			productReference = D7CC342B659D948A14CA62C8 /* NexusWallet.app */;
+			productType = "com.apple.product-type.application";
+		};
+		4D2E1A7D02CE12BE1C023C54 /* NexusWallet-macOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2918700A58F0473B25FA0C86 /* Build configuration list for PBXNativeTarget "NexusWallet-macOS" */;
+			buildPhases = (
+				94A79EBAE63BAF357558E200 /* Sources */,
+				53C17B6DC9FCDB06C57FAB61 /* Frameworks */,
+				F2EFD94735ABC135665C5086 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "NexusWallet-macOS";
+			packageProductDependencies = (
+				E1597A9E3BB41C480D9D2363 /* NexusAppUI */,
+			);
+			productName = "NexusWallet-macOS";
+			productReference = 20E67A9F590B7FFC1F17694A /* NexusWallet.app */;
+			productType = "com.apple.product-type.application";
+		};
+		84A9504E0F647EFFA27B98BF /* NexusWallet-iOS-UITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB5AF0BB1837B753902CFB29 /* Build configuration list for PBXNativeTarget "NexusWallet-iOS-UITests" */;
+			buildPhases = (
+				04BA104C36C7492BF530C6FE /* Sources */,
+				A118EC42C84DAAA2A2462E08 /* Frameworks */,
+				616C0C3E977064353CA86165 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				995943DBA64E7E501397D72E /* PBXTargetDependency */,
+			);
+			name = "NexusWallet-iOS-UITests";
+			productName = "NexusWallet-iOS-UITests";
+			productReference = 3D6F53F8F78CA03A3D600CCA /* NexusWallet-iOS-UITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		8AD7ACECF82CAC946AC38607 /* NexusWallet-macOS-UITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4FAD47E561128D5F391C0427 /* Build configuration list for PBXNativeTarget "NexusWallet-macOS-UITests" */;
+			buildPhases = (
+				7498900532F328535C96FD00 /* Sources */,
+				C67E856AD52AF5BA15CD8992 /* Frameworks */,
+				E145B97061C962E5DC5E4A4C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				97D85AF0682DC865BE33BA78 /* PBXTargetDependency */,
+			);
+			name = "NexusWallet-macOS-UITests";
+			productName = "NexusWallet-macOS-UITests";
+			productReference = D84AF109704D19F51F5EAC38 /* NexusWallet-macOS-UITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		ACD7FDBC940A3B340A6F23E9 /* NexusWallet-iOS-Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F4DB052D1112256158D9A5CE /* Build configuration list for PBXNativeTarget "NexusWallet-iOS-Tests" */;
+			buildPhases = (
+				9F9D8DFDFA3573DCBC0E2E2C /* Sources */,
+				7079384BEF1A7D18FDBD04EC /* Frameworks */,
+				2762C0FC4D2EC206268A5ED2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6395560FC7B85084D95BF7BB /* PBXTargetDependency */,
+			);
+			name = "NexusWallet-iOS-Tests";
+			packageProductDependencies = (
+				9E0069362C751B2A822F7737 /* NexusSecurity */,
+			);
+			productName = "NexusWallet-iOS-Tests";
+			productReference = 4826E229B21102C787391FB3 /* NexusWallet-iOS-Tests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		17DE18CD978049739B56D16F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					29732B6A318D2BBDC7AE7027 = {
+						TestTargetID = 4D2E1A7D02CE12BE1C023C54;
+					};
+					84A9504E0F647EFFA27B98BF = {
+						TestTargetID = 3BD7189DA7E00A08C2239074;
+					};
+					8AD7ACECF82CAC946AC38607 = {
+						TestTargetID = 4D2E1A7D02CE12BE1C023C54;
+					};
+					ACD7FDBC940A3B340A6F23E9 = {
+						TestTargetID = 3BD7189DA7E00A08C2239074;
+					};
+				};
+			};
+			buildConfigurationList = E37B83CA46F3E62C98689BCA /* Build configuration list for PBXProject "NexusWallet" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 652D868A3F5F8E53C1480776;
+			minimizedProjectReferenceProxies = 0;
+			packageReferences = (
+				F62F3B73C6A8A53B7A13DCE3 /* XCLocalSwiftPackageReference "NexusKit" */,
+			);
+			preferredProjectObjectVersion = 60;
+			productRefGroup = 2C9FC4708048CD515DB08DF6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3BD7189DA7E00A08C2239074 /* NexusWallet-iOS */,
+				ACD7FDBC940A3B340A6F23E9 /* NexusWallet-iOS-Tests */,
+				84A9504E0F647EFFA27B98BF /* NexusWallet-iOS-UITests */,
+				4D2E1A7D02CE12BE1C023C54 /* NexusWallet-macOS */,
+				29732B6A318D2BBDC7AE7027 /* NexusWallet-macOS-Tests */,
+				8AD7ACECF82CAC946AC38607 /* NexusWallet-macOS-UITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		2762C0FC4D2EC206268A5ED2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		616C0C3E977064353CA86165 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A5DCB03263E67F37D28BDF3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4E0D631A4F9982E81DAF8E3C /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8C2E2376D1302176797CEE9B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E145B97061C962E5DC5E4A4C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F2EFD94735ABC135665C5086 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				68221830506D598549C846E7 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		04BA104C36C7492BF530C6FE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1BBD9001A6EDE19F54BAC6F4 /* NexusWalletUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		10969AF805DC2EEF40C823D5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				628CBD4F3A2F860D7775184D /* BuiltAppTests.swift in Sources */,
+				AC20A8FD805F3E3932EFE154 /* KeychainSecureStoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7498900532F328535C96FD00 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				569827AD15F0895A6FCA82C8 /* NexusWalletUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7FCE7F594D61F15540BE6807 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EE54A6FCB3192FC65B9B71FF /* NexusWalletiOSApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		94A79EBAE63BAF357558E200 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				51A21CBDE9540C0A1F7FDF60 /* NexusWalletMacApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9F9D8DFDFA3573DCBC0E2E2C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8C5EEA0B8A264A6B476A3ED7 /* BuiltAppTests.swift in Sources */,
+				D704CB26C91B4BB841715E87 /* KeychainSecureStoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6395560FC7B85084D95BF7BB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = "NexusWallet-iOS";
+			target = 3BD7189DA7E00A08C2239074 /* NexusWallet-iOS */;
+			targetProxy = 66D66DAFCFA8042397CD9AF8 /* PBXContainerItemProxy */;
+		};
+		97D85AF0682DC865BE33BA78 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = "NexusWallet-macOS";
+			target = 4D2E1A7D02CE12BE1C023C54 /* NexusWallet-macOS */;
+			targetProxy = 65B3084862F087BDFE41AA57 /* PBXContainerItemProxy */;
+		};
+		995943DBA64E7E501397D72E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = "NexusWallet-iOS";
+			target = 3BD7189DA7E00A08C2239074 /* NexusWallet-iOS */;
+			targetProxy = C4D39F66DBB4033317B79A32 /* PBXContainerItemProxy */;
+		};
+		A3B41B4F3B641399062ED478 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = "NexusWallet-macOS";
+			target = 4D2E1A7D02CE12BE1C023C54 /* NexusWallet-macOS */;
+			targetProxy = 5A1698025F5E2B4F46659C8D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1537AAE4DB11B3D9F292F905 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 48DE4F8C1541A0F46D7BE17D /* macOS-App.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		1DD34E71B4408CB2E16BC6C2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8738B28EDCA92597D7C7C787 /* macOS-Tests.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NexusWallet.app/Contents/MacOS/NexusWallet";
+			};
+			name = Debug;
+		};
+		22419E9C47CB9E2211FA13DE /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B47D8FFD0E99940967DE3A89 /* iOS-App.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		5751067CA4B0AF2E460574E2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4071830D399656814B9BD8B2 /* Project.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		5954E06240C7FA0D8B31AFFE /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8738B28EDCA92597D7C7C787 /* macOS-Tests.xcconfig */;
+			buildSettings = {
+				TEST_TARGET_NAME = "NexusWallet-macOS";
+			};
+			name = Release;
+		};
+		71BD2BE0F30CBBC6B7187F3E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B47D8FFD0E99940967DE3A89 /* iOS-App.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		935BFB9FEE219821545A5274 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = DE12904ED34684474639DE26 /* iOS-Tests.xcconfig */;
+			buildSettings = {
+				TEST_TARGET_NAME = "NexusWallet-iOS";
+			};
+			name = Release;
+		};
+		97A638EF905D062F547E4FAD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 48DE4F8C1541A0F46D7BE17D /* macOS-App.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		ACC20F298971BDA57F397E5B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8738B28EDCA92597D7C7C787 /* macOS-Tests.xcconfig */;
+			buildSettings = {
+				TEST_TARGET_NAME = "NexusWallet-macOS";
+			};
+			name = Debug;
+		};
+		B79F166890F5CAFE86DF4C2C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = DE12904ED34684474639DE26 /* iOS-Tests.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NexusWallet.app/NexusWallet";
+			};
+			name = Debug;
+		};
+		D5E1EFF82A57852F006811BB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = DE12904ED34684474639DE26 /* iOS-Tests.xcconfig */;
+			buildSettings = {
+				TEST_TARGET_NAME = "NexusWallet-iOS";
+			};
+			name = Debug;
+		};
+		F11A0173579642562AE0E7DB /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8738B28EDCA92597D7C7C787 /* macOS-Tests.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NexusWallet.app/Contents/MacOS/NexusWallet";
+			};
+			name = Release;
+		};
+		F564099E47319A5BE7CC021A /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = DE12904ED34684474639DE26 /* iOS-Tests.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NexusWallet.app/NexusWallet";
+			};
+			name = Release;
+		};
+		FC94E053090A952CC373F29A /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4071830D399656814B9BD8B2 /* Project.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2918700A58F0473B25FA0C86 /* Build configuration list for PBXNativeTarget "NexusWallet-macOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1537AAE4DB11B3D9F292F905 /* Release */,
+				97A638EF905D062F547E4FAD /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4FAD47E561128D5F391C0427 /* Build configuration list for PBXNativeTarget "NexusWallet-macOS-UITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5954E06240C7FA0D8B31AFFE /* Release */,
+				ACC20F298971BDA57F397E5B /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6B3BF08707602EF9D756E0DD /* Build configuration list for PBXNativeTarget "NexusWallet-iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				22419E9C47CB9E2211FA13DE /* Release */,
+				71BD2BE0F30CBBC6B7187F3E /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A80C6342B36AB2B978F0FD82 /* Build configuration list for PBXNativeTarget "NexusWallet-macOS-Tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F11A0173579642562AE0E7DB /* Release */,
+				1DD34E71B4408CB2E16BC6C2 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BB5AF0BB1837B753902CFB29 /* Build configuration list for PBXNativeTarget "NexusWallet-iOS-UITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				935BFB9FEE219821545A5274 /* Release */,
+				D5E1EFF82A57852F006811BB /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E37B83CA46F3E62C98689BCA /* Build configuration list for PBXProject "NexusWallet" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5751067CA4B0AF2E460574E2 /* Debug */,
+				FC94E053090A952CC373F29A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F4DB052D1112256158D9A5CE /* Build configuration list for PBXNativeTarget "NexusWallet-iOS-Tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F564099E47319A5BE7CC021A /* Release */,
+				B79F166890F5CAFE86DF4C2C /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		F62F3B73C6A8A53B7A13DCE3 /* XCLocalSwiftPackageReference "NexusKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/NexusKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		278F09610F5B62723D03CB11 /* NexusSecurity */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F62F3B73C6A8A53B7A13DCE3 /* XCLocalSwiftPackageReference "NexusKit" */;
+			productName = NexusSecurity;
+		};
+		9E0069362C751B2A822F7737 /* NexusSecurity */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F62F3B73C6A8A53B7A13DCE3 /* XCLocalSwiftPackageReference "NexusKit" */;
+			productName = NexusSecurity;
+		};
+		BD8121AE4E523B18303373AD /* NexusAppUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F62F3B73C6A8A53B7A13DCE3 /* XCLocalSwiftPackageReference "NexusKit" */;
+			productName = NexusAppUI;
+		};
+		E1597A9E3BB41C480D9D2363 /* NexusAppUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F62F3B73C6A8A53B7A13DCE3 /* XCLocalSwiftPackageReference "NexusKit" */;
+			productName = NexusAppUI;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 17DE18CD978049739B56D16F /* Project object */;
+}

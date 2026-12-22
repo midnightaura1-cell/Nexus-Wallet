@@ -1,0 +1,7 @@
+// Used by the macOS unit and UI test targets.
+SDKROOT = macosx
+SUPPORTED_PLATFORMS = macosx
+PRODUCT_NAME = $(TARGET_NAME)
+PRODUCT_BUNDLE_IDENTIFIER = $(NEXUS_BUNDLE_ID).$(TARGET_NAME:rfc1034identifier)
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../Frameworks @loader_path/../Frameworks
+CODE_SIGN_IDENTITY = $(NEXUS_MAC_SIGN_IDENTITY:default=-)

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion = "1600" version = "1.7">
+<BuildAction parallelizeBuildables = "YES" buildImplicitDependencies = "YES">
+<BuildActionEntries>
+<BuildActionEntry buildForTesting = "YES" buildForRunning = "YES" buildForProfiling = "YES" buildForArchiving = "YES" buildForAnalyzing = "YES">
+<BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "4D2E1A7D02CE12BE1C023C54" BuildableName = "NexusWallet.app" BlueprintName = "NexusWallet-macOS" ReferencedContainer = "container:NexusWallet.xcodeproj"/>
+</BuildActionEntry>
+</BuildActionEntries>
+</BuildAction>
+<TestAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv = "NO">
+<MacroExpansion>
+<BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "4D2E1A7D02CE12BE1C023C54" BuildableName = "NexusWallet.app" BlueprintName = "NexusWallet-macOS" ReferencedContainer = "container:NexusWallet.xcodeproj"/>
+</MacroExpansion>
+<CommandLineArguments>
+<CommandLineArgument argument = "-NexusOffline" isEnabled = "YES"/>
+</CommandLineArguments>
+<Testables>
+<TestableReference skipped = "NO">
+  <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "NexusBitcoinTests" BuildableName = "NexusBitcoinTests" BlueprintName = "NexusBitcoinTests" ReferencedContainer = "container:Packages/NexusKit"/>
+</TestableReference>
+<TestableReference skipped = "NO">
+  <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "NexusCoreTests" BuildableName = "NexusCoreTests" BlueprintName = "NexusCoreTests" ReferencedContainer = "container:Packages/NexusKit"/>
+</TestableReference>
+<TestableReference skipped = "NO">
+  <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "NexusDesignSystemTests" BuildableName = "NexusDesignSystemTests" BlueprintName = "NexusDesignSystemTests" ReferencedContainer = "container:Packages/NexusKit"/>
+</TestableReference>
+<TestableReference skipped = "NO">
+  <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "NexusFeaturesTests" BuildableName = "NexusFeaturesTests" BlueprintName = "NexusFeaturesTests" ReferencedContainer = "container:Packages/NexusKit"/>
+</TestableReference>
+<TestableReference skipped = "NO">
+  <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "NexusNetworkingTests" BuildableName = "NexusNetworkingTests" BlueprintName = "NexusNetworkingTests" ReferencedContainer = "container:Packages/NexusKit"/>
+</TestableReference>
+<TestableReference skipped = "NO">
+  <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "NexusSecurityTests" BuildableName = "NexusSecurityTests" BlueprintName = "NexusSecurityTests" ReferencedContainer = "container:Packages/NexusKit"/>
+</TestableReference>
+<TestableReference skipped = "NO">
+  <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "NexusSigningTests" BuildableName = "NexusSigningTests" BlueprintName = "NexusSigningTests" ReferencedContainer = "container:Packages/NexusKit"/>
+</TestableReference>
+<TestableReference skipped = "NO">
+  <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "NexusStorageTests" BuildableName = "NexusStorageTests" BlueprintName = "NexusStorageTests" ReferencedContainer = "container:Packages/NexusKit"/>
+</TestableReference>
+<TestableReference skipped = "NO">
+  <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "29732B6A318D2BBDC7AE7027" BuildableName = "NexusWallet-macOS-Tests.xctest" BlueprintName = "NexusWallet-macOS-Tests" ReferencedContainer = "container:NexusWallet.xcodeproj"/>
+</TestableReference>
+<TestableReference skipped = "NO">
+  <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "8AD7ACECF82CAC946AC38607" BuildableName = "NexusWallet-macOS-UITests.xctest" BlueprintName = "NexusWallet-macOS-UITests" ReferencedContainer = "container:NexusWallet.xcodeproj"/>
+</TestableReference>
+</Testables>
+</TestAction>
+<LaunchAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle = "0" useCustomWorkingDirectory = "NO" ignoresPersistentStateOnLaunch = "NO" debugDocumentVersioning = "YES" debugServiceExtension = "internal" allowLocationSimulation = "YES">
+<BuildableProductRunnable runnableDebuggingMode = "0">
+<BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "4D2E1A7D02CE12BE1C023C54" BuildableName = "NexusWallet.app" BlueprintName = "NexusWallet-macOS" ReferencedContainer = "container:NexusWallet.xcodeproj"/>
+</BuildableProductRunnable>
+<CommandLineArguments>
+<CommandLineArgument argument = "-NexusOffline" isEnabled = "NO"/>
+</CommandLineArguments>
+</LaunchAction>
+<ProfileAction buildConfiguration = "Release" shouldUseLaunchSchemeArgsEnv = "YES" savedToolIdentifier = "" useCustomWorkingDirectory = "NO" debugDocumentVersioning = "YES">
+<BuildableProductRunnable runnableDebuggingMode = "0">
+<BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "4D2E1A7D02CE12BE1C023C54" BuildableName = "NexusWallet.app" BlueprintName = "NexusWallet-macOS" ReferencedContainer = "container:NexusWallet.xcodeproj"/>
+</BuildableProductRunnable>
+</ProfileAction>
+<AnalyzeAction buildConfiguration = "Debug"/>
+<ArchiveAction buildConfiguration = "Release" revealArchiveInOrganizer = "YES"/>
+</Scheme>
