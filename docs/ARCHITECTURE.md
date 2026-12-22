@@ -106,4 +106,5 @@ appearance. A unit test checks that text contrast meets WCAG AA.
 2. Put its view in `NexusAppUI`, using colours and components from `NexusDesignSystem`.
 3. Add it to `Page` or `TransactionFlow` in `MainView.swift`. Both apps pick it up.
 
-New files inside `Packages/NexusKit` need no Xcode project change.
+New files inside `Packages/NexusKit` need no Xcode project change. A new test target does: run
+`ruby Scripts/generate_xcodeproj.rb --force` to add it to the schemes.
