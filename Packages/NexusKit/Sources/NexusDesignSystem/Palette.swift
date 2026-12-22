@@ -11,18 +11,17 @@ struct RGB: Equatable, Sendable {
     }
 }
 
-struct AdaptiveColor: Sendable {
-    let light: RGB
-    let dark: RGB
-}
-
-/// The raw brand palette. Views use the `Color.nexus…` names instead.
+/// The raw brand palette. NexusWallet is always dark: midnight behind,
+/// graphite surfaces, silver text, and electric blue only for what can be
+/// acted on. Views use the `Color.nexus…` names instead.
 enum Palette {
-    static let background = AdaptiveColor(light: RGB(0xF5F6F8), dark: RGB(0x0E1116))
-    static let surface = AdaptiveColor(light: RGB(0xFFFFFF), dark: RGB(0x191E26))
-    static let textPrimary = AdaptiveColor(light: RGB(0x14181F), dark: RGB(0xF2F4F7))
-    static let textSecondary = AdaptiveColor(light: RGB(0x565F6D), dark: RGB(0xA3ADBB))
-    static let accent = AdaptiveColor(light: RGB(0x1F5FBF), dark: RGB(0x7FB2FF))
-    static let positive = AdaptiveColor(light: RGB(0x14733F), dark: RGB(0x5FD394))
-    static let warning = AdaptiveColor(light: RGB(0x8F4A00), dark: RGB(0xFFB45C))
+    static let midnight = RGB(0x07090D)
+    static let graphite = RGB(0x13161C)
+    static let graphiteRaised = RGB(0x1D2129)
+    static let stroke = RGB(0x2C323C)
+    static let silver = RGB(0xE8EBF0)
+    static let silverMuted = RGB(0xA3ABB8)
+    static let electricBlue = RGB(0x5B9BFF)
+    static let positive = RGB(0x5FD394)
+    static let warning = RGB(0xFFB45C)
 }

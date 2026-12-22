@@ -4,55 +4,63 @@ import NexusFeatures
 import SwiftUI
 
 struct AddAddressView: View {
-    let model: WatchlistModel
+    @Environment(WalletSession.self) private var session
+    @Environment(\.dismiss) private var dismiss
     @State private var address = ""
     @State private var label = ""
     @State private var isSaving = false
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField("\(model.network.displayName) address", text: $address)
-                        .font(.body.monospaced())
-                        .autocorrectionDisabled()
-                        #if os(iOS)
-                        .textInputAutocapitalization(.never)
-                        #endif
-                        .accessibilityIdentifier("address-field")
-                    TextField("Label (optional)", text: $label)
-                        .accessibilityIdentifier("label-field")
-                } footer: {
-                    Text("Only enter public addresses. Never enter a recovery phrase or private key.")
-                }
-                if let message = model.errorMessage {
-                    ErrorBanner(message)
-                }
+        let model = session.watchlist
+        ModalSheet {
+            FormPage {
+                InputField(
+                    "\(session.network.displayName) address", prompt: "Public address", text: $address,
+                    kind: .address, error: model.errorMessage, identifier: "address-field"
+                )
+                InputField("Label", prompt: "Optional", text: $label, identifier: "label-field")
+                NoticeBanner(
+                    "Only enter public addresses. Never enter a recovery phrase or private key.", kind: .information
+                )
+                Button("Save") { save() }
+                    .buttonStyle(.nexusPrimary)
+                    .disabled(address.isEmpty || isSaving)
+                    .accessibilityIdentifier("save-address")
             }
-            .formStyle(.grouped)
             .navigationTitle("Add Address")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
-                        .disabled(address.isEmpty || isSaving)
-                        .accessibilityIdentifier("save-address")
-                }
-            }
         }
-        .frame(minWidth: 320, minHeight: 280)
+        .onAppear { model.errorMessage = nil }
         .onDisappear { model.errorMessage = nil }
     }
 
     private func save() {
         isSaving = true
         Task {
-            if await model.add(address: address, label: label) { dismiss() }
+            if await session.watchlist.add(address: address, label: label) {
+                dismiss()
+                await session.portfolio.refreshBalances()
+            }
             isSaving = false
         }
+    }
+}
+
+/// A scrolling column of fields that stays readable on wide windows.
+struct FormPage<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.large) { content }
+                .frame(maxWidth: Layout.readableWidth)
+                .frame(maxWidth: .infinity)
+                .padding(Spacing.medium)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Color.nexusBackground)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 }
 #endif

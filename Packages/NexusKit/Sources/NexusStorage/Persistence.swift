@@ -17,7 +17,7 @@ public struct Persistence: Sendable {
     public init(_ location: Location) throws(StorageError) {
         let container: ModelContainer
         do {
-            let schema = Schema(versionedSchema: NexusSchemaV1.self)
+            let schema = Schema(versionedSchema: CurrentSchema.self)
             let configuration: ModelConfiguration
             switch location {
             case .file(let url):

@@ -1,41 +1,25 @@
 #if canImport(SwiftUI)
 import SwiftUI
 
-/// Semantic colours. Each adapts to light and dark mode.
+/// Semantic colours.
 extension Color {
-    public static let nexusBackground = Color(Palette.background)
-    public static let nexusSurface = Color(Palette.surface)
-    public static let nexusTextPrimary = Color(Palette.textPrimary)
-    public static let nexusTextSecondary = Color(Palette.textSecondary)
-    public static let nexusAccent = Color(Palette.accent)
+    public static let nexusBackground = Color(Palette.midnight)
+    public static let nexusSurface = Color(Palette.graphite)
+    /// Controls and highlights on top of a surface.
+    public static let nexusSurfaceRaised = Color(Palette.graphiteRaised)
+    /// Hairlines around surfaces.
+    public static let nexusStroke = Color(Palette.stroke)
+    public static let nexusTextPrimary = Color(Palette.silver)
+    public static let nexusTextSecondary = Color(Palette.silverMuted)
+    /// Anything that can be acted on, and chart lines.
+    public static let nexusAccent = Color(Palette.electricBlue)
     /// Incoming funds and success.
     public static let nexusPositive = Color(Palette.positive)
     /// Errors, and anything involving real money.
     public static let nexusWarning = Color(Palette.warning)
-}
 
-#if canImport(UIKit)
-import UIKit
-
-extension Color {
-    init(_ color: AdaptiveColor) {
-        self.init(uiColor: UIColor { traits in
-            let rgb = traits.userInterfaceStyle == .dark ? color.dark : color.light
-            return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
-        })
+    init(_ color: RGB) {
+        self.init(.sRGB, red: color.red, green: color.green, blue: color.blue)
     }
 }
-#elseif canImport(AppKit)
-import AppKit
-
-extension Color {
-    init(_ color: AdaptiveColor) {
-        self.init(nsColor: NSColor(name: nil) { appearance in
-            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            let rgb = isDark ? color.dark : color.light
-            return NSColor(srgbRed: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
-        })
-    }
-}
-#endif
 #endif

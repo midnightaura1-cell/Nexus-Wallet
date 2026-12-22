@@ -1,8 +1,9 @@
 #if canImport(SwiftUI)
+import NexusDesignSystem
 import NexusFeatures
 import SwiftUI
 
-/// Shows a spinner, an error with a retry button, or the loaded content.
+/// Shows a loading indicator, an error with a retry button, or the loaded content.
 struct LoadableView<Value: Sendable, Content: View>: View {
     let state: Loadable<Value>
     let retry: @MainActor () async -> Void
@@ -10,19 +11,9 @@ struct LoadableView<Value: Sendable, Content: View>: View {
 
     var body: some View {
         switch state {
-        case .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .failed(let message):
-            ContentUnavailableView {
-                Label("Couldn’t Load", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(message)
-            } actions: {
-                Button("Try Again") { Task { await retry() } }
-            }
-        case .loaded(let value):
-            content(value)
+        case .loading: LoadingIndicator()
+        case .failed(let message): ErrorState(message, retry: retry)
+        case .loaded(let value): content(value)
         }
     }
 }

@@ -1,56 +1,204 @@
 import XCTest
 
-/// Runs on iOS and macOS with an empty in-memory database and no network.
+/// Runs on iOS and macOS with an empty in-memory database and no network, so
+/// every screen is seen in its empty or error state.
 @MainActor
 final class NexusWalletUITests: XCTestCase {
-    private func launchApp() -> XCUIApplication {
-        continueAfterFailure = false
-        let app = XCUIApplication()
-        app.launchArguments = ["-NexusOffline"] // AppLaunch.offlineArgument
-        app.launch()
-        return app
+    private let address = "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx"
+
+    // MARK: Navigation
+
+    func testEveryPageOpens() {
+        let app = launchApp()
+        for page in ["Wallet", "Activity", "Settings", "Dashboard"] {
+            open(page, in: app)
+            assertTitle(page, in: app)
+        }
     }
 
-    func testOverviewExplainsMissingConnection() {
+    func testEveryTransactionScreenOpens() {
         let app = launchApp()
+        for flow in ["Receive", "Send", "Swap", "Buy", "Sell"] {
+            openFlow(flow, in: app)
+            assertTitle(flow, in: app)
+            closeSheet(in: app)
+        }
+    }
+
+    func testEverySettingsPageOpens() {
+        let app = launchApp()
+        for page in ["Security", "Network", "Privacy", "Application"] {
+            open("Settings", in: app)
+            press(element("settings-\(page)", in: app))
+            assertTitle(page, in: app)
+            goBack(in: app)
+        }
+    }
+
+    func testUnconnectedAssetsShowNoBalance() {
+        let app = launchApp()
+        open("Wallet", in: app)
+        for symbol in ["ETH", "SOL", "ATOM"] {
+            press(element("asset-\(symbol)", in: app))
+            XCTAssertTrue(element("notice", in: app).waitForExistence(timeout: 10), symbol)
+            #if os(iOS)
+            goBack(in: app)
+            #endif
+        }
+    }
+
+    // MARK: Empty and error states
+
+    func testEmptyWalletShowsNoTotal() {
+        let app = launchApp()
+        XCTAssertTrue(app.buttons["Add Address"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(element("total-value", in: app).exists)
+    }
+
+    func testMissingConnectionIsExplained() {
+        let app = launchApp()
+        addAddress(in: app)
+        open("Dashboard", in: app)
         XCTAssertTrue(app.buttons["Try Again"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(element("total-value", in: app).exists)
     }
 
-    func testAddAddress() {
+    // MARK: Validation
+
+    func testAddedAddressCanBeReceivedTo() {
         let app = launchApp()
-        openWatchlist(in: app)
-
-        press(element("add-address", in: app))
-        let addressField = element("address-field", in: app)
-        press(addressField)
-        addressField.typeText("tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx")
-        let labelField = element("label-field", in: app)
-        press(labelField)
-        labelField.typeText("Savings")
-        press(element("save-address", in: app))
-
+        addAddress(in: app)
         XCTAssertTrue(app.staticTexts["Savings"].firstMatch.waitForExistence(timeout: 10))
+        open("Dashboard", in: app)
+        openFlow("Receive", in: app)
+        XCTAssertTrue(element("receive-address", in: app).waitForExistence(timeout: 10))
     }
 
     func testRejectsInvalidAddress() {
         let app = launchApp()
-        openWatchlist(in: app)
-
-        press(element("add-address", in: app))
-        let addressField = element("address-field", in: app)
-        press(addressField)
-        addressField.typeText("not-an-address")
+        openAddAddress(in: app)
+        type("not-an-address", into: "address-field", in: app)
         press(element("save-address", in: app))
-
-        XCTAssertTrue(element("error-message", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element("address-field-error", in: app).waitForExistence(timeout: 10))
     }
 
-    private func openWatchlist(in app: XCUIApplication) {
+    func testSendValidatesFields() {
+        let app = launchApp()
+        openFlow("Send", in: app)
+        press(element("review", in: app))
+        XCTAssertTrue(element("send-recipient-error", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element("send-amount-error", in: app).exists)
+        XCTAssertFalse(element("submit", in: app).exists)
+    }
+
+    func testReviewCannotBeSubmitted() {
+        let app = launchApp()
+        openFlow("Buy", in: app)
+        type("100", into: "trade-amount", in: app)
+        press(element("review", in: app))
+        let submit = element("submit", in: app)
+        XCTAssertTrue(submit.waitForExistence(timeout: 10))
+        XCTAssertFalse(submit.isEnabled)
+    }
+
+    // MARK: Accessibility and layout
+
+    func testPagesPassAccessibilityAudit() throws {
+        let app = launchApp()
+        for page in ["Dashboard", "Wallet", "Activity", "Settings"] {
+            open(page, in: app)
+            assertTitle(page, in: app)
+            try app.performAccessibilityAudit()
+        }
+    }
+
+    #if os(iOS)
+    func testLargestTextStillWorks() {
+        let app = launchApp(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        openFlow("Buy", in: app)
+        XCTAssertTrue(element("trade-amount", in: app).waitForExistence(timeout: 10))
+    }
+
+    func testLandscape() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchApp()
+        open("Wallet", in: app)
+        XCTAssertTrue(element("asset-BTC", in: app).waitForExistence(timeout: 10))
+    }
+    #endif
+
+    // MARK: Helpers
+
+    private func launchApp(_ arguments: [String] = []) -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-NexusOffline"] + arguments // AppLaunch.offlineArgument
+        app.launch()
+        return app
+    }
+
+    private func open(_ page: String, in app: XCUIApplication) {
         #if os(macOS)
-        press(element("section-Watchlist", in: app))
+        press(element("page-\(page)", in: app))
         #else
-        press(app.buttons["Watchlist"].firstMatch)
+        press(app.tabBars.buttons[page].firstMatch)
         #endif
+    }
+
+    private func openFlow(_ flow: String, in app: XCUIApplication) {
+        #if os(macOS)
+        press(element("page-\(flow)", in: app))
+        #else
+        let button = element("action-\(flow)", in: app)
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        for _ in 0..<5 where !button.isHittable { app.swipeUp() }
+        press(button)
+        #endif
+    }
+
+    private func closeSheet(in app: XCUIApplication) {
+        #if os(iOS)
+        press(element("close-sheet", in: app))
+        #endif
+    }
+
+    private func goBack(in app: XCUIApplication) {
+        #if os(iOS)
+        press(app.navigationBars.buttons.firstMatch)
+        #else
+        // Leaving and reopening a page resets it.
+        open("Dashboard", in: app)
+        #endif
+    }
+
+    private func assertTitle(_ title: String, in app: XCUIApplication) {
+        #if os(iOS)
+        XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10), "Missing page \(title)")
+        #else
+        let window = app.windows.matching(NSPredicate(format: "title == %@", title)).firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 10), "Missing page \(title)")
+        #endif
+    }
+
+    private func openAddAddress(in app: XCUIApplication) {
+        open("Wallet", in: app)
+        press(element("asset-BTC", in: app))
+        press(element("add-address", in: app))
+    }
+
+    private func addAddress(in app: XCUIApplication) {
+        openAddAddress(in: app)
+        type(address, into: "address-field", in: app)
+        type("Savings", into: "label-field", in: app)
+        press(element("save-address", in: app))
+        XCTAssertTrue(element("save-address", in: app).waitForNonExistence(timeout: 10))
+    }
+
+    private func type(_ text: String, into identifier: String, in app: XCUIApplication) {
+        let field = element(identifier, in: app)
+        press(field)
+        field.typeText(text)
     }
 
     private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {

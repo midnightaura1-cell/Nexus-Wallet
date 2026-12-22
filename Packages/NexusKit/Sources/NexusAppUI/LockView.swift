@@ -12,13 +12,13 @@ struct LockView: View {
                 .font(.system(size: 56))
                 .foregroundStyle(Color.nexusAccent)
                 .accessibilityHidden(true)
-            Text("NexusWallet is locked").font(.title2.bold())
+            Text("NexusWallet is locked").font(.title2.weight(.semibold)).foregroundStyle(Color.nexusTextPrimary)
             if let message = app.errorMessage {
-                ErrorBanner(message)
+                NoticeBanner(message, kind: .error)
             }
             Button("Unlock") { Task { await app.unlock() } }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(.nexusPrimary)
+                .frame(maxWidth: 280)
                 .accessibilityIdentifier("unlock")
         }
         .padding(Spacing.large)

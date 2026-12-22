@@ -5,62 +5,43 @@ import NexusFeatures
 import NexusStorage
 import SwiftUI
 
+/// One watched address. Its numbers come from the shared portfolio.
 struct AddressDetailView: View {
-    @State private var model: AddressDetailModel
-
-    init(watched: WatchedAddress, reader: any BlockchainReader) {
-        _model = State(initialValue: AddressDetailModel(watched: watched, reader: reader))
-    }
+    let watched: WatchedAddress
+    @Environment(WalletSession.self) private var session
 
     var body: some View {
-        LoadableView(state: model.state, retry: model.refresh) { snapshot in
-            List {
-                Section("Confirmed balance") {
-                    AmountText(snapshot.balance.confirmed)
-                        .font(.title.bold())
-                        .accessibilityIdentifier("confirmed-balance")
-                    if snapshot.balance.pending != .zero {
-                        LabeledContent("Pending") { AmountText(snapshot.balance.pending, isChange: true) }
-                    }
-                }
-                Section("Address") {
-                    Text(model.watched.address)
-                        .font(.callout.monospaced())
-                        .textSelection(.enabled)
-                }
-                Section("Recent transactions") {
-                    if snapshot.transactions.isEmpty {
-                        Text("No transactions yet").foregroundStyle(Color.nexusTextSecondary)
-                    }
-                    ForEach(snapshot.transactions) { TransactionRow(transaction: $0) }
+        List {
+            Section("Address") {
+                Text(watched.address)
+                    .font(.nexusCode)
+                    .foregroundStyle(Color.nexusTextPrimary)
+                    .textSelection(.enabled)
+                CopyButton("Copy Address", text: watched.address)
+            }
+            .listRowBackground(Color.nexusSurface)
+            LoadableView(state: session.portfolio.state, retry: session.portfolio.refreshBalances) { portfolio in
+                if let holding = portfolio.holdings.first(where: { $0.id == watched.id }) {
+                    details(of: holding)
                 }
             }
-            .refreshable { await model.refresh() }
+            .listRowBackground(Color.nexusSurface)
         }
-        .navigationTitle(model.watched.label)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) { NetworkBadge(model.watched.network) }
-        }
-        .task { await model.refresh() }
+        .nexusListStyle()
+        .refreshable { await session.portfolio.refreshBalances() }
+        .navigationTitle(watched.label)
     }
-}
 
-private struct TransactionRow: View {
-    let transaction: AddressTransaction
-
-    var body: some View {
-        VStack(alignment: .leading) {
-            AmountText(transaction.netAmount, isChange: true)
-            Group {
-                switch transaction.status {
-                case .pending: Text("Pending")
-                case .confirmed(_, let date): Text(date, format: .dateTime)
-                }
+    @ViewBuilder
+    private func details(of holding: AddressHolding) -> some View {
+        Section("Balance") {
+            DetailRow("Confirmed") { AmountText(holding.balance.confirmed) }
+                .accessibilityIdentifier("confirmed-balance")
+            if holding.balance.pending != .zero {
+                DetailRow("Pending") { AmountText(holding.balance.pending, isChange: true) }
             }
-            .font(.caption)
-            .foregroundStyle(Color.nexusTextSecondary)
+            DetailRow("Transactions", holding.balance.transactionCount.formatted())
         }
-        .accessibilityElement(children: .combine)
     }
 }
 #endif

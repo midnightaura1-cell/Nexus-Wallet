@@ -98,6 +98,32 @@ private struct FixtureTransport: HTTPTransport {
     }
 }
 
+@Suite struct PriceReaderTests {
+    private func reader(_ path: String, _ body: String) throws -> MempoolSpacePriceReader {
+        let transport = FixtureTransport(bodies: ["https://mempool.space/api/v1/" + path: body])
+        return MempoolSpacePriceReader(
+            serviceURL: try #require(URL(string: "https://mempool.space")),
+            client: HTTPClient(configuration: NetworkConfiguration(maxAttempts: 1), transport: transport)
+        )
+    }
+
+    @Test func readsPrice() async throws {
+        let reader = try reader("prices", #"{"time":1,"USD":45000,"EUR":-1}"#)
+        #expect(try await reader.price(in: .usd) == 45_000)
+        await #expect(throws: NetworkError.invalidResponse) { try await reader.price(in: .eur) }
+        await #expect(throws: NetworkError.invalidResponse) { try await reader.price(in: .gbp) }
+    }
+
+    @Test func historyIsOldestFirstWithoutGaps() async throws {
+        let body = #"{"prices":[{"time":30,"EUR":3},{"time":20,"EUR":-1},{"time":10,"EUR":1}]}"#
+        let history = try await reader("historical-price?currency=EUR", body).history(in: .eur)
+        #expect(history == [
+            PricePoint(date: Date(timeIntervalSince1970: 10), price: 1),
+            PricePoint(date: Date(timeIntervalSince1970: 30), price: 3),
+        ])
+    }
+}
+
 /// Talks to the real service. Off by default so tests stay fast and offline:
 /// `NEXUS_LIVE_TESTS=1 swift test --filter LiveReaderTests`
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["NEXUS_LIVE_TESTS"] == "1"))
@@ -114,5 +140,15 @@ struct LiveReaderTests {
         let address = try BitcoinAddress(text, network: network)
         #expect(try await reader.balance(of: address).confirmed >= .zero)
         _ = try await reader.recentTransactions(of: address)
+    }
+
+    @Test func readsRealPrices() async throws {
+        let reader = MempoolSpacePriceReader(
+            serviceURL: try #require(URL(string: "https://mempool.space")), client: HTTPClient()
+        )
+        for currency in FiatCurrency.allCases {
+            #expect(try await reader.price(in: currency) > 0)
+        }
+        #expect(try await reader.history(in: .eur).count > 1000)
     }
 }

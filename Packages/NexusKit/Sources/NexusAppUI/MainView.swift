@@ -1,64 +1,186 @@
 #if canImport(SwiftUI)
+import NexusCore
+import NexusDesignSystem
 import NexusFeatures
+import NexusStorage
 import SwiftUI
 
-/// Top-level navigation: a tab bar on iOS and a sidebar on macOS.
-struct MainView: View {
-    enum Section: String, CaseIterable, Identifiable {
-        case overview = "Overview"
-        case watchlist = "Watchlist"
-        case settings = "Settings"
+/// A form that opens as a sheet on iPhone and as a sidebar page on the Mac.
+enum TransactionFlow: String, CaseIterable, Identifiable {
+    case receive = "Receive", send = "Send", swap = "Swap", buy = "Buy", sell = "Sell"
 
-        var id: Self { self }
+    var id: Self { self }
 
-        var icon: String {
-            switch self {
-            case .overview: "chart.bar"
-            case .watchlist: "eye"
-            case .settings: "gearshape"
-            }
+    var icon: String {
+        switch self {
+        case .receive: "arrow.down.left"
+        case .send: "arrow.up.right"
+        case .swap: "arrow.left.arrow.right"
+        case .buy: "plus"
+        case .sell: "minus"
         }
     }
 
+    @ViewBuilder @MainActor
+    var screen: some View {
+        switch self {
+        case .receive: ReceiveView()
+        case .send: SendView()
+        case .swap: TradeView(kind: .swap)
+        case .buy: TradeView(kind: .buy)
+        case .sell: TradeView(kind: .sell)
+        }
+    }
+}
+
+/// A top-level page.
+enum Page: Hashable {
+    case dashboard, wallet, activity, settings
+    case flow(TransactionFlow)
+
+    static let main: [Page] = [.dashboard, .wallet, .activity]
+
+    var title: String {
+        switch self {
+        case .dashboard: "Dashboard"
+        case .wallet: "Wallet"
+        case .activity: "Activity"
+        case .settings: "Settings"
+        case .flow(let flow): flow.rawValue
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .dashboard: "square.grid.2x2"
+        case .wallet: "wallet.pass"
+        case .activity: "clock"
+        case .settings: "gearshape"
+        case .flow(let flow): flow.icon
+        }
+    }
+
+    @ViewBuilder @MainActor
+    var screen: some View {
+        switch self {
+        case .dashboard: DashboardView()
+        case .wallet: WalletView()
+        case .activity: ActivityView()
+        case .settings: SettingsView()
+        case .flow(let flow): flow.screen
+        }
+    }
+}
+
+/// Lets any screen open another part of the app without knowing how it is presented.
+struct Navigator {
+    var open: @MainActor (Page) -> Void = { _ in }
+}
+
+extension EnvironmentValues {
+    @Entry var navigator = Navigator()
+}
+
+/// The unlocked app for one network.
+struct MainView: View {
     let app: AppModel
-    @State private var selection: Section? = .overview
+    @State private var session: WalletSession
+
+    init(app: AppModel) {
+        self.app = app
+        _session = State(initialValue: WalletSession(
+            network: app.preferences.network, reader: app.reader, dependencies: app.dependencies
+        ))
+    }
 
     var body: some View {
-        #if os(macOS)
+        PageNavigation()
+            .environment(app)
+            .environment(session)
+            .environment(\.bitcoinUnit, app.preferences.display.unit)
+            .environment(\.hidesAmounts, app.preferences.display.hidesAmounts)
+            .task(id: ObjectIdentifier(session)) {
+                await session.refresh(display: app.preferences.display)
+            }
+            .onChange(of: app.preferences.network) {
+                session = WalletSession(
+                    network: app.preferences.network, reader: app.reader, dependencies: app.dependencies
+                )
+            }
+            .onChange(of: app.preferences.display) { old, new in
+                if old.currency != new.currency || old.showsMarketPrices != new.showsMarketPrices {
+                    Task { await session.portfolio.refreshMarket(display: new) }
+                }
+            }
+    }
+}
+
+#if os(macOS)
+/// Sidebar navigation.
+private struct PageNavigation: View {
+    @State private var page: Page? = .dashboard
+
+    var body: some View {
         NavigationSplitView {
-            List(Section.allCases, selection: $selection) { section in
-                Label(section.rawValue, systemImage: section.icon)
-                    .accessibilityIdentifier("section-\(section.rawValue)")
+            List(selection: $page) {
+                Section("Portfolio") { rows(Page.main) }
+                Section("Transact") { rows(TransactionFlow.allCases.map(Page.flow)) }
+                Section("App") { rows([.settings]) }
             }
-            .navigationSplitViewColumnWidth(min: 160, ideal: 200)
+            .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
         } detail: {
-            NavigationStack { content(for: selection ?? .overview) }
-                .id(selection)
-        }
-        #else
-        TabView(selection: $selection) {
-            ForEach(Section.allCases) { section in
-                NavigationStack { content(for: section) }
-                    .tabItem { Label(section.rawValue, systemImage: section.icon) }
-                    .tag(Optional(section))
+            NavigationStack {
+                (page ?? .dashboard).screen.appDestinations()
             }
+            .id(page)
+            .background(Color.nexusBackground)
         }
-        #endif
+        .environment(\.navigator, Navigator { page = $0 })
     }
 
-    /// `id(network)` gives each network fresh screens, so data from two networks never mixes.
-    @ViewBuilder
-    private func content(for section: Section) -> some View {
-        let network = app.preferences.network
-        switch section {
-        case .overview:
-            OverviewView(network: network, reader: app.reader).id(network)
-        case .watchlist:
-            WatchlistView(network: network, reader: app.reader, dependencies: app.dependencies)
-                .id(network)
-        case .settings:
-            SettingsView(app: app)
+    private func rows(_ pages: [Page]) -> some View {
+        ForEach(pages, id: \.self) { page in
+            Label(page.title, systemImage: page.icon)
+                .accessibilityIdentifier("page-\(page.title)")
         }
+    }
+}
+#else
+/// Tab navigation, with transaction forms as sheets.
+private struct PageNavigation: View {
+    @Environment(WalletSession.self) private var session
+    @State private var page = Page.dashboard
+    @State private var flow: TransactionFlow?
+
+    var body: some View {
+        TabView(selection: $page) {
+            ForEach(Page.main + [.settings], id: \.self) { page in
+                NavigationStack {
+                    page.screen.appDestinations()
+                }
+                // Forget screens opened for another network, but stay in Settings.
+                .id(page == .settings ? nil : session.network)
+                .tabItem { Label(page.title, systemImage: page.icon) }
+                .tag(page)
+            }
+        }
+        .environment(\.navigator, Navigator { target in
+            if case .flow(let flow) = target { self.flow = flow } else { page = target }
+        })
+        .sheet(item: $flow) { flow in
+            ModalSheet { flow.screen }
+        }
+    }
+}
+#endif
+
+extension View {
+    /// Screens that can be pushed from anywhere.
+    fileprivate func appDestinations() -> some View {
+        navigationDestination(for: Asset.self) { AssetDetailView(asset: $0) }
+            .navigationDestination(for: WatchedAddress.self) { AddressDetailView(watched: $0) }
+            .navigationDestination(for: ActivityItem.self) { ActivityDetailView(item: $0) }
+            .navigationDestination(for: SettingsPage.self) { $0.screen }
     }
 }
 #endif

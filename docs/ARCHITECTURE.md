@@ -60,10 +60,22 @@ app says so instead of deleting or recreating it.
 
 **Integer amounts.** `Satoshis` wraps `Int64`, with checked arithmetic for server data.
 
+**One session per network.** `WalletSession` holds the models all screens share. Choosing
+another network replaces it, so data from two networks cannot mix.
+
+**Totals are complete or absent.** If one address cannot be read, no total is shown. The chart is
+rebuilt from real transactions and prices, and starts later rather than guess missing history.
+
+**Unavailable is a state.** `Asset.isConnected` decides whether an asset may show a balance.
+`TransactionReview` carries the reason it cannot be carried out, and nothing accepts one.
+
+**Dark only.** The palette is midnight, graphite, silver and electric blue in every system
+appearance. A unit test checks that text contrast meets WCAG AA.
+
 ## Adding a screen
 
 1. Put its state in a model in `NexusFeatures`, with tests.
 2. Put its view in `NexusAppUI`, using colours and components from `NexusDesignSystem`.
-3. Add it to `MainView`. Both apps pick it up.
+3. Add it to `Page` or `TransactionFlow` in `MainView.swift`. Both apps pick it up.
 
 New files inside `Packages/NexusKit` need no Xcode project change.

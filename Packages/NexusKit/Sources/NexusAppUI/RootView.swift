@@ -12,16 +12,20 @@ public struct RootView: View {
     }
 
     public var body: some View {
-        switch launch {
-        case .ready(let app):
-            AppView(app: app)
-        case .failed(let error):
-            ContentUnavailableView(
-                "NexusWallet Can’t Open",
-                systemImage: "exclamationmark.triangle",
-                description: Text(verbatim: error.message)
-            )
+        Group {
+            switch launch {
+            case .ready(let app):
+                AppView(app: app)
+            case .failed(let error):
+                EmptyState(
+                    "NexusWallet Can’t Open", message: error.message, systemImage: "exclamationmark.triangle"
+                )
+                .frame(maxHeight: .infinity)
+                .background(Color.nexusBackground)
+            }
         }
+        // The design is dark in every system appearance.
+        .preferredColorScheme(.dark)
     }
 }
 
@@ -46,15 +50,29 @@ private struct AppView: View {
         .tint(.nexusAccent)
         .task { await app.start() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { app.lockIfNeeded() }
+            switch phase {
+            case .background: app.didLeave()
+            case .active: app.didReturn()
+            #if os(iOS)
+            // Comes before .active on the way back, so the app locks before it is shown.
+            case .inactive: app.didReturn()
+            #endif
+            default: break
+            }
         }
         #if os(macOS)
         // Mac windows rarely enter the background phase, so lock with the display instead.
         .onReceive(workspaceNotifications.publisher(for: NSWorkspace.screensDidSleepNotification)) { _ in
-            app.lockIfNeeded()
+            app.didLeave()
+        }
+        .onReceive(workspaceNotifications.publisher(for: NSWorkspace.screensDidWakeNotification)) { _ in
+            app.didReturn()
+        }
+        .onReceive(workspaceNotifications.publisher(for: NSWorkspace.sessionDidBecomeActiveNotification)) { _ in
+            app.didReturn()
         }
         .onReceive(workspaceNotifications.publisher(for: NSWorkspace.sessionDidResignActiveNotification)) { _ in
-            app.lockIfNeeded()
+            app.didLeave()
         }
         #endif
     }

@@ -1,3 +1,4 @@
+import Foundation
 import NexusBitcoin
 import NexusCore
 import NexusStorage
@@ -22,6 +23,7 @@ public final class AppModel {
 
     public let dependencies: AppDependencies
     private var isAuthenticating = false
+    private var leftAt: Date?
 
     public init(dependencies: AppDependencies) {
         self.dependencies = dependencies
@@ -44,9 +46,23 @@ public final class AppModel {
         }
     }
 
-    /// Call when the app moves to the background.
-    public func lockIfNeeded() {
-        if lockState == .unlocked, preferences.isAppLockEnabled {
+    /// Call when the app moves to the background or the Mac's display sleeps.
+    public func didLeave(at now: Date = .now) {
+        guard lockState == .unlocked, preferences.isAppLockEnabled else { return }
+        if preferences.lockDelay == .immediately {
+            lockState = .locked
+        } else if leftAt == nil {
+            leftAt = now
+        }
+    }
+
+    /// Call when the app is in use again. Locks if it was away for too long.
+    public func didReturn(at now: Date = .now) {
+        guard let leftAt else { return }
+        self.leftAt = nil
+        let away = now.timeIntervalSince(leftAt)
+        // A negative time means the clock was changed, so do not trust it.
+        if lockState == .unlocked, away < 0 || away >= preferences.lockDelay.seconds {
             lockState = .locked
         }
     }
@@ -62,9 +78,7 @@ public final class AppModel {
         guard network != preferences.network else { return }
         var updated = preferences
         updated.network = network
-        if await save(updated) {
-            reader = dependencies.makeReader(network)
-        }
+        _ = await save(updated)
     }
 
     /// Turning App Lock on or off both require authentication, so it can neither
@@ -78,9 +92,28 @@ public final class AppModel {
         _ = await save(updated)
     }
 
+    /// Needs authentication, because a longer delay weakens App Lock.
+    public func setLockDelay(_ delay: LockDelay) async {
+        guard delay != preferences.lockDelay, await authenticate(reason: "Change App Lock") else { return }
+        var updated = preferences
+        updated.lockDelay = delay
+        _ = await save(updated)
+    }
+
+    public func updateDisplay(_ change: (inout DisplayPreferences) -> Void) async {
+        var updated = preferences
+        change(&updated.display)
+        guard updated != preferences else { return }
+        _ = await save(updated)
+    }
+
     private func save(_ updated: Preferences) async -> Bool {
         do {
             try await dependencies.preferences.save(updated)
+            // Change both together, so no screen pairs one network with the other's reader.
+            if updated.network != preferences.network {
+                reader = dependencies.makeReader(updated.network)
+            }
             preferences = updated
             errorMessage = nil
             return true

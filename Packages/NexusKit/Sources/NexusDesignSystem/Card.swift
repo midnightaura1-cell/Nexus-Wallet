@@ -1,7 +1,7 @@
 #if canImport(SwiftUI)
 import SwiftUI
 
-/// A raised surface that groups related content.
+/// A graphite surface that groups related content.
 public struct Card<Content: View>: View {
     private let content: Content
 
@@ -15,7 +15,22 @@ public struct Card<Content: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.medium)
-        .background(Color.nexusSurface, in: RoundedRectangle(cornerRadius: CornerRadius.card))
+        .cardSurface()
+    }
+}
+
+extension View {
+    /// The background and hairline edge of a card.
+    public func cardSurface() -> some View {
+        let shape = RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
+        return background(Color.nexusSurface, in: shape)
+            .overlay(shape.strokeBorder(Color.nexusStroke))
+    }
+
+    /// Puts a `List` or `Form` on the midnight background. Give sections `.listRowBackground(Color.nexusSurface)`.
+    public func nexusListStyle() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Color.nexusBackground)
     }
 }
 #endif

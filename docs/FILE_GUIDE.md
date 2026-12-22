@@ -42,19 +42,29 @@
 | `AppLogger.swift` | Logging interface that accepts no runtime text |
 | `SystemLogger.swift` | Sends log events to OSLog |
 | `Satoshis.swift` | Exact bitcoin amounts, with checked arithmetic and BTC text |
+| `Asset.swift` | Bitcoin, Ethereum, Solana and Cosmos Hub: facts, and whether each is connected |
+| `FiatCurrency.swift` | Currencies with a market price |
 | `BitcoinNetwork.swift` | Testnet4, Signet and Mainnet, and their address prefixes |
 
 ### `Sources/NexusDesignSystem`: look and feel
 
 | File | Purpose |
 | --- | --- |
-| `Palette.swift` | Raw light and dark colour values |
+| `Palette.swift` | Raw colour values |
 | `Color+Nexus.swift` | Named SwiftUI colours such as `.nexusAccent` |
-| `Metrics.swift` | Spacing and corner radius |
-| `Card.swift` | Raised container |
-| `AmountText.swift` | BTC amount |
-| `NetworkBadge.swift` | Active network label; Mainnet stands out |
-| `ErrorBanner.swift` | Inline error message |
+| `Typography.swift` | Text styles |
+| `Metrics.swift` | Spacing, corner radius and layout widths |
+| `Buttons.swift` | Primary, secondary and quick action buttons |
+| `Card.swift` | Graphite surface, and list background |
+| `SectionHeader.swift` | Title above a group |
+| `InputField.swift` | Labelled field with its error |
+| `AmountText.swift` | Bitcoin and currency amounts; honours hidden amounts |
+| `Badges.swift` | Status and network labels |
+| `Assets.swift` | Asset icon, row and card |
+| `PerformanceChart.swift` | Line chart with selection |
+| `States.swift` | Loading, empty, error and notice |
+| `DetailRow.swift` | Label and value |
+| `ModalSheet.swift` | Frame of every sheet |
 
 ### `Sources/NexusNetworking`: HTTPS
 
@@ -81,6 +91,7 @@
 | File | Purpose |
 | --- | --- |
 | `BlockchainReader.swift` | The read-only interface |
+| `PriceReader.swift` | Current and past bitcoin prices |
 | `BlockchainModels.swift` | Balance, transaction and fee types |
 | `MempoolSpaceReader.swift` | Reads from mempool.space |
 | `MempoolSpaceDTOs.swift` | The service's JSON format and its conversion |
@@ -94,7 +105,7 @@
 | File | Purpose |
 | --- | --- |
 | `WatchlistRepository.swift` | Interface for saved addresses |
-| `PreferencesRepository.swift` | Interface for the selected network and App Lock setting |
+| `PreferencesRepository.swift` | Interface for the network, App Lock and display settings |
 | `Persistence.swift` | Opens the SwiftData database, on disk or in memory |
 | `Schema.swift` | Versioned SwiftData tables and migration plan |
 | `SwiftDataRepositories.swift` | SwiftData versions of the two interfaces |
@@ -107,9 +118,16 @@
 | `AppDependencies.swift` | Dependency injection: the live services, and an offline set for previews and UI tests |
 | `AppError.swift` | Gathers all errors; user messages and log codes |
 | `AppModel.swift` | Selected network and App Lock |
-| `OverviewModel.swift` | Block height and fees |
+| `WalletSession.swift` | The shared models of one network |
+| `NetworkStatusModel.swift` | Block height and fees |
+| `PortfolioModel.swift` | Loads balances, activity and market value |
+| `Portfolio.swift` | Totals, merged activity, filters and confirmations |
+| `Performance.swift` | Rebuilds past values for the chart |
+| `AmountInput.swift` | Reads typed amounts strictly |
+| `SendModel.swift` | Send form checks |
+| `TradeModel.swift` | Swap, Buy and Sell form checks |
+| `TransactionReview.swift` | What a review screen shows, and why it cannot continue |
 | `WatchlistModel.swift` | Listing, adding and removing addresses |
-| `AddressDetailModel.swift` | Balance and transactions of one address |
 | `Loadable.swift` | Loading, loaded or failed |
 
 ### `Sources/NexusAppUI`: SwiftUI screens
@@ -118,12 +136,19 @@
 | --- | --- |
 | `AppLaunch.swift` | Builds the configuration and services at launch |
 | `RootView.swift` | Launch failure, lock screen or app content; hides content in the app switcher |
-| `MainView.swift` | Tab bar on iOS, sidebar on Mac |
-| `OverviewView.swift` | Block height and fees |
-| `WatchlistView.swift` | Saved addresses |
+| `MainView.swift` | Tabs and sheets on iOS, sidebar on Mac |
+| `DashboardView.swift` | Total value, assets, chart, recent activity, network status |
+| `WalletView.swift` | Asset list, asset details, watched addresses |
+| `AssetValue.swift` | An asset's balance, or why there is none |
 | `AddAddressView.swift` | Add-address form |
-| `AddressDetailView.swift` | Balance and transactions |
-| `SettingsView.swift` | Network and App Lock |
+| `AddressDetailView.swift` | One watched address |
+| `ActivityView.swift` | Transaction list and details |
+| `ReceiveView.swift` | Address and QR code |
+| `SendView.swift` | Send form |
+| `TradeView.swift` | Swap, Buy and Sell forms |
+| `ReviewView.swift` | Review with a disabled final button |
+| `SettingsView.swift` | Security, network, privacy and application settings |
+| `CopyButton.swift` | Copies text |
 | `LockView.swift` | Lock screen |
 | `LoadableView.swift` | Spinner, error with retry, or content |
 
@@ -138,7 +163,9 @@
 | `NexusSecurityTests/SecurityTests.swift` | In-memory store and redaction |
 | `NexusBitcoinTests/BitcoinAddressTests.swift` | Valid and invalid addresses, SHA-256 |
 | `NexusBitcoinTests/MempoolSpaceReaderTests.swift` | Parsing, plus optional live tests |
-| `NexusStorageTests/StorageTests.swift` | SwiftData saving, reopening, duplicates, unusable database (Apple platforms only) |
+| `NexusStorageTests/StorageTests.swift` | SwiftData saving, reopening, upgrading from Phase 1, duplicates, unusable database (Apple platforms only) |
+| `NexusFeaturesTests/PortfolioTests.swift` | Totals, activity, chart, prices, failed refreshes |
+| `NexusFeaturesTests/TransactionFormTests.swift` | Amount input, Send, Swap, Buy and Sell checks |
 | `NexusFeaturesTests/ModelTests.swift` | App Lock, network choice, screen logic, error mapping |
 
 ## `Tests/`: tests that need the app
@@ -147,7 +174,7 @@
 | --- | --- |
 | `AppTests/KeychainSecureStoreTests.swift` | The real Keychain |
 | `AppTests/BuiltAppTests.swift` | Settings in the built app |
-| `UITests/NexusWalletUITests.swift` | Offline message, adding an address, rejecting a bad one |
+| `UITests/NexusWalletUITests.swift` | Navigation, empty and error states, form checks, accessibility audit, large text, landscape |
 
 ## `docs/`
 

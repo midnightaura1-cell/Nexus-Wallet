@@ -48,21 +48,42 @@ actor SwiftDataPreferencesRepository: PreferencesRepository {
         guard let record = try modelContext.read(FetchDescriptor<PreferencesRecord>()).first else {
             return Preferences()
         }
-        guard let network = BitcoinNetwork(rawValue: record.network) else {
+        guard let network = BitcoinNetwork(rawValue: record.network),
+              let lockDelay = LockDelay(rawValue: record.lockDelay),
+              let currency = FiatCurrency(rawValue: record.currency),
+              let unit = BitcoinUnit(rawValue: record.unit) else {
             throw StorageError.unreadable
         }
-        return Preferences(network: network, isAppLockEnabled: record.isAppLockEnabled)
+        return Preferences(
+            network: network,
+            isAppLockEnabled: record.isAppLockEnabled,
+            lockDelay: lockDelay,
+            display: DisplayPreferences(
+                currency: currency,
+                unit: unit,
+                hidesAmounts: record.hidesAmounts,
+                showsMarketPrices: record.showsMarketPrices
+            )
+        )
     }
 
     func save(_ preferences: Preferences) throws {
-        if let record = try modelContext.read(FetchDescriptor<PreferencesRecord>()).first {
-            record.network = preferences.network.rawValue
-            record.isAppLockEnabled = preferences.isAppLockEnabled
+        let record: PreferencesRecord
+        if let existing = try modelContext.read(FetchDescriptor<PreferencesRecord>()).first {
+            record = existing
         } else {
-            modelContext.insert(PreferencesRecord(
+            record = PreferencesRecord(
                 network: preferences.network.rawValue, isAppLockEnabled: preferences.isAppLockEnabled
-            ))
+            )
+            modelContext.insert(record)
         }
+        record.network = preferences.network.rawValue
+        record.isAppLockEnabled = preferences.isAppLockEnabled
+        record.lockDelay = preferences.lockDelay.rawValue
+        record.currency = preferences.display.currency.rawValue
+        record.unit = preferences.display.unit.rawValue
+        record.hidesAmounts = preferences.display.hidesAmounts
+        record.showsMarketPrices = preferences.display.showsMarketPrices
         try modelContext.commit()
     }
 }

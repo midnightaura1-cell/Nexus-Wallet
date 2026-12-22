@@ -4,7 +4,7 @@ import Observation
 /// Block height and fee rates of one network.
 @MainActor
 @Observable
-public final class OverviewModel {
+public final class NetworkStatusModel {
     public struct Snapshot: Equatable, Sendable {
         public let tipHeight: Int
         public let fees: FeeEstimates

@@ -1,10 +1,13 @@
 # NexusWallet
 
-A native Bitcoin wallet for iPhone, iPad and Mac, written in Swift and SwiftUI.
+A native crypto wallet for iPhone, iPad and Mac, written in Swift and SwiftUI.
 
-**Status: Phase 1 (foundation).** The app is read-only. You can follow public
-addresses and see balances, recent transactions, block height and fee rates.
-It cannot create keys, sign or send, and it starts on Testnet4.
+**Status: Phase 2 (interface).** The app is read-only. You can follow public
+Bitcoin addresses and see their balance, value, performance and activity.
+Send, Swap, Buy and Sell check what you enter and show a review, but stop there:
+the app holds no keys and cannot sign, send or trade. Ethereum, Solana and Cosmos
+are listed but not connected, so no balance is shown for them. New installs start
+on Testnet4.
 
 ## Quick start
 

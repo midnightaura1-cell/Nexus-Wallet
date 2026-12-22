@@ -5,13 +5,16 @@ import Testing
 @Suite struct PaletteTests {
     /// WCAG 2.1 AA requires 4.5:1 for body text.
     @Test(arguments: [
-        Palette.textPrimary, Palette.textSecondary, Palette.accent, Palette.positive, Palette.warning,
+        Palette.silver, Palette.silverMuted, Palette.electricBlue, Palette.positive, Palette.warning,
     ])
-    func textIsReadable(color: AdaptiveColor) {
-        for background in [Palette.background, Palette.surface] {
-            #expect(contrast(color.light, background.light) >= 4.5)
-            #expect(contrast(color.dark, background.dark) >= 4.5)
+    func textIsReadable(color: RGB) {
+        for background in [Palette.midnight, Palette.graphite, Palette.graphiteRaised] {
+            #expect(contrast(color, background) >= 4.5)
         }
+    }
+
+    @Test func primaryButtonIsReadable() {
+        #expect(contrast(Palette.midnight, Palette.electricBlue) >= 4.5)
     }
 
     private func contrast(_ a: RGB, _ b: RGB) -> Double {

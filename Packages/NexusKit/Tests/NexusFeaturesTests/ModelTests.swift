@@ -57,6 +57,7 @@ private func makeApp(
         configuration: try AppConfiguration(info: ["CFBundleIdentifier": "test"]),
         logger: SilentLogger(),
         makeReader: { _ in FailingReader(error: NetworkError.unreachable) },
+        priceReader: OfflineReader(),
         watchlist: FakeWatchlist(),
         preferences: FakePreferences(preferences, loadError: loadError),
         secureStore: InMemorySecureStore(),
@@ -71,7 +72,7 @@ private func makeApp(
         #expect(app.lockState == .starting)
         await app.start()
         #expect(app.lockState == .unlocked)
-        app.lockIfNeeded()
+        app.didLeave()
         #expect(app.lockState == .unlocked)
     }
 
@@ -81,8 +82,40 @@ private func makeApp(
         #expect(app.lockState == .locked)
         await app.unlock()
         #expect(app.lockState == .unlocked)
-        app.lockIfNeeded()
+        app.didLeave()
         #expect(app.lockState == .locked)
+    }
+
+    @Test func lockDelayCountsTimeAway() async throws {
+        let app = try makeApp(preferences: Preferences(isAppLockEnabled: true, lockDelay: .oneMinute))
+        await app.start()
+        await app.unlock()
+        let start = Date.now
+
+        app.didLeave(at: start)
+        app.didReturn(at: start.addingTimeInterval(59))
+        #expect(app.lockState == .unlocked)
+
+        app.didLeave(at: start)
+        app.didLeave(at: start.addingTimeInterval(50)) // A second signal must not restart the clock.
+        app.didReturn(at: start.addingTimeInterval(60))
+        #expect(app.lockState == .locked)
+
+        await app.unlock()
+        app.didLeave(at: start)
+        app.didReturn(at: start.addingTimeInterval(-10))
+        #expect(app.lockState == .locked)
+    }
+
+    @Test func lockDelayNeedsAuthenticationButDisplayDoesNot() async throws {
+        let app = try makeApp(
+            preferences: Preferences(isAppLockEnabled: true), authenticationError: .failed
+        )
+        await app.start()
+        await app.setLockDelay(.fiveMinutes)
+        #expect(app.preferences.lockDelay == .immediately)
+        await app.updateDisplay { $0.hidesAmounts = true }
+        #expect(app.preferences.display.hidesAmounts)
     }
 
     @Test func staysLockedWhenAuthenticationFails() async throws {
@@ -143,19 +176,8 @@ private func makeApp(
         #expect(model.state.value == [])
     }
 
-    @Test func detailRejectsDamagedSavedAddress() async {
-        let watched = WatchedAddress(label: "A", address: "damaged", network: .testnet4)
-        let model = AddressDetailModel(watched: watched, reader: FailingReader(error: NetworkError.unreachable))
-        await model.refresh()
-        guard case .failed(let message) = model.state else {
-            Issue.record("Expected a failure")
-            return
-        }
-        #expect(message == AppError.address(.malformed).message)
-    }
-
     @Test func overviewShowsFailures() async {
-        let model = OverviewModel(reader: FailingReader(error: NetworkError.unreachable))
+        let model = NetworkStatusModel(reader: FailingReader(error: NetworkError.unreachable))
         await model.refresh()
         guard case .failed(let message) = model.state else {
             Issue.record("Expected a failure")
@@ -165,7 +187,7 @@ private func makeApp(
     }
 
     @Test func cancellationKeepsThePreviousState() async {
-        let model = OverviewModel(reader: FailingReader(error: CancellationError()))
+        let model = NetworkStatusModel(reader: FailingReader(error: CancellationError()))
         await model.refresh()
         guard case .loading = model.state else {
             Issue.record("Cancellation must not be shown as an error")

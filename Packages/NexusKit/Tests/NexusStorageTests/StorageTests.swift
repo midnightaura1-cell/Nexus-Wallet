@@ -1,6 +1,7 @@
 #if canImport(SwiftData)
 import Foundation
 import NexusCore
+import SwiftData
 import Testing
 @testable import NexusStorage
 
@@ -11,7 +12,12 @@ import Testing
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = folder.appending(path: "Test.store")
-        let changed = Preferences(network: .signet, isAppLockEnabled: true)
+        let changed = Preferences(
+            network: .signet, isAppLockEnabled: true, lockDelay: .fiveMinutes,
+            display: DisplayPreferences(
+                currency: .jpy, unit: .satoshis, hidesAmounts: true, showsMarketPrices: false
+            )
+        )
 
         let first = try Persistence(.file(file))
         try await first.watchlist.add(sample)
@@ -21,6 +27,27 @@ import Testing
         #expect(try await second.watchlist.addresses(on: .testnet4) == [sample])
         #expect(try await second.watchlist.addresses(on: .signet).isEmpty)
         #expect(try await second.preferences.load() == changed)
+    }
+
+    @Test func upgradesPhase1Database() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appending(path: "Test.store")
+        do {
+            let schema = Schema(versionedSchema: NexusSchemaV1.self)
+            let configuration = ModelConfiguration(schema: schema, url: file, cloudKitDatabase: .none)
+            let context = ModelContext(try ModelContainer(for: schema, configurations: [configuration]))
+            context.insert(NexusSchemaV1.PreferencesRecord(network: "signet", isAppLockEnabled: true))
+            context.insert(NexusSchemaV1.WatchedAddressRecord(
+                id: sample.id, label: sample.label, address: sample.address, network: "testnet4", addedAt: .now
+            ))
+            try context.save()
+        }
+
+        let upgraded = try Persistence(.file(file))
+        #expect(try await upgraded.preferences.load() == Preferences(network: .signet, isAppLockEnabled: true))
+        #expect(try await upgraded.watchlist.addresses(on: .testnet4) == [sample])
     }
 
     @Test func removes() async throws {
